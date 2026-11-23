@@ -77,28 +77,6 @@ registerTool("negative-form", data => {
   return `${data.get("nickname").trim()}: ${descriptions[data.get("type")]}\n\n${accuracy} Many negative items generally remain for up to seven years, but exceptions apply. Paying a debt does not automatically remove accurate information. This is not a prediction or legal advice.`;
 });
 
-registerTool("bureau-form", data => {
-  if (!data.get("account").trim()) return "Enter an account nickname.";
-  const names = ["Equifax", "Experian", "TransUnion"];
-  const fields = [
-    { title: "Status", suffix: "", format: value => value },
-    { title: "Balance", suffix: "Balance", format: value => money(Number(value)) },
-    { title: "Last reported date", suffix: "Date", format: value => value }
-  ];
-  let compared = 0;
-  const lines = fields.map(field => {
-    const values = names.map(name => data.get(name.toLowerCase() + field.suffix).trim());
-    const known = values.map((value, index) => ({ name: names[index], value })).filter(item => item.value);
-    if (known.length >= 2) compared++;
-    const same = known.every(item => item.value.toLowerCase() === known[0].value.toLowerCase());
-    const result = known.length < 2 ? "not enough information to compare" : same ? "match" : "differ";
-    const missing = names.filter((name, index) => !values[index]);
-    return `${field.title}: ${result}${known.length ? ` (${known.map(item => `${item.name}: ${field.format(item.value)}`).join("; ")})` : ""}.${missing.length ? ` Unknown: ${missing.join(", ")}.` : ""}`;
-  });
-  if (!compared) return "Enter the same field for at least two bureaus to compare them. Leave unknown fields blank.";
-  return `${data.get("account").trim()}:\n${lines.join("\n")}\n\nDifferences can reflect reporting dates, formatting, or a lender not reporting to every bureau. Check account identifiers on the actual reports; dispute information you believe is inaccurate with each bureau reporting it.`;
-});
-
 registerTool("collection-form", data => {
   const balance = amount(data, "balance");
   const offer = amount(data, "offer");

@@ -22,9 +22,11 @@ function setup(snapshot, results) {
         return { "print-plan": { addEventListener(type, cb) { click = cb; } },
           "printable-plan": printable, "print-status": status }[id];
       },
-      querySelectorAll: () => results.map(result => ({
-        querySelector(selector) { return { textContent: selector === "summary" ? result.title : result.text }; }
-      })),
+      querySelectorAll(selector) {
+        return selector === "#dispute-entries .dispute-entry" ? [] : results.map(result => ({
+          querySelector(query) { return { textContent: query === "summary" ? result.title : result.text }; }
+        }));
+      },
       createElement: element,
       body: { classList: { add(value) { classes.add(value); }, remove(value) { classes.delete(value); } } }
     },

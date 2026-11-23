@@ -10,7 +10,10 @@
   <link rel="stylesheet" href="style.css">
   <script src="script.js" defer></script>
   <script src="payment-planning.js" defer></script>
+  <script src="report-analysis.js" defer></script>
   <script src="recovery-tools.js" defer></script>
+  <script src="report-review.js" defer></script>
+  <script src="dispute-tracker.js" defer></script>
   <script src="planner-storage.js" defer></script>
   <script src="print-plan.js" defer></script>
 </head>
@@ -191,6 +194,8 @@
           <li><a href="#tool-optimizer">Decide how to pay down cards</a></li>
           <li><a href="#tool-timeline">Estimate a utilization timeline</a></li>
           <li><a href="#tool-bureau">Compare my credit reports</a></li>
+          <li><a href="#tool-bureau">Review a possible report error</a></li>
+          <li><a href="#tool-disputes">Track a dispute response</a></li>
           <li><a href="#tool-negative">Understand a negative item</a></li>
           <li><a href="#tool-collection">Review a collection</a></li>
           <li><a href="#tool-identity">Respond to suspected identity theft</a></li>
@@ -274,20 +279,43 @@
         </details>
 
         <details class="tool-card" id="tool-bureau">
-          <summary><span>03</span> Credit Bureau Synchronization</summary>
-          <p>Compare the same account across reports obtained on similar dates. Leave unknown fields blank; enter “not listed” for an absent account.</p>
+          <summary><span>03</span> Report Accuracy Review</summary>
+          <p>Manually compare the same account across reports. Differences are prompts to review, not proof of an error. Never enter full account numbers or Social Security numbers.</p>
           <form id="bureau-form">
             <label>Account nickname <input name="account" maxlength="80" required></label>
-            <label>Equifax status <input name="equifax" maxlength="100"></label>
-            <label>Equifax balance ($) <input name="equifaxBalance" type="number" min="0" max="1000000000" step="0.01"></label>
-            <label>Equifax last reported date <input name="equifaxDate" type="date"></label>
-            <label>Experian status <input name="experian" maxlength="100"></label>
-            <label>Experian balance ($) <input name="experianBalance" type="number" min="0" max="1000000000" step="0.01"></label>
-            <label>Experian last reported date <input name="experianDate" type="date"></label>
-            <label>TransUnion status <input name="transunion" maxlength="100"></label>
-            <label>TransUnion balance ($) <input name="transunionBalance" type="number" min="0" max="1000000000" step="0.01"></label>
-            <label>TransUnion last reported date <input name="transunionDate" type="date"></label>
-            <button type="submit">Compare reports</button>
+            <label>Item type
+              <select name="itemType"><option value="other">Other account</option><option value="collection">Collection</option><option value="late">Late payment</option></select>
+            </label>
+            <label>Original creditor nickname (for collection comparison) <input name="originalCreditor" maxlength="80"></label>
+            <label>Collection agency nickname, if applicable <input name="collector" maxlength="80"></label>
+            <fieldset><legend>Equifax report</legend>
+              <label>Status <input name="equifax" maxlength="100"></label>
+              <label>Balance ($) <input name="equifaxBalance" type="number" min="0" max="1000000000" step="0.01"></label>
+              <label>Credit limit ($) <input name="equifaxLimit" type="number" min="0" max="1000000000" step="0.01"></label>
+              <label>Payment history summary <input name="equifaxHistory" maxlength="100" placeholder="For example, current or 30 days late"></label>
+              <label>Account opened <input name="equifaxOpened" type="date"></label>
+              <label>Date of first delinquency (if shown) <input name="equifaxDelinquency" type="date"></label>
+              <label>Last reported date <input name="equifaxDate" type="date"></label>
+            </fieldset>
+            <fieldset><legend>Experian report</legend>
+              <label>Status <input name="experian" maxlength="100"></label>
+              <label>Balance ($) <input name="experianBalance" type="number" min="0" max="1000000000" step="0.01"></label>
+              <label>Credit limit ($) <input name="experianLimit" type="number" min="0" max="1000000000" step="0.01"></label>
+              <label>Payment history summary <input name="experianHistory" maxlength="100" placeholder="For example, current or 30 days late"></label>
+              <label>Account opened <input name="experianOpened" type="date"></label>
+              <label>Date of first delinquency (if shown) <input name="experianDelinquency" type="date"></label>
+              <label>Last reported date <input name="experianDate" type="date"></label>
+            </fieldset>
+            <fieldset><legend>TransUnion report</legend>
+              <label>Status <input name="transunion" maxlength="100"></label>
+              <label>Balance ($) <input name="transunionBalance" type="number" min="0" max="1000000000" step="0.01"></label>
+              <label>Credit limit ($) <input name="transunionLimit" type="number" min="0" max="1000000000" step="0.01"></label>
+              <label>Payment history summary <input name="transunionHistory" maxlength="100" placeholder="For example, current or 30 days late"></label>
+              <label>Account opened <input name="transunionOpened" type="date"></label>
+              <label>Date of first delinquency (if shown) <input name="transunionDelinquency" type="date"></label>
+              <label>Last reported date <input name="transunionDate" type="date"></label>
+            </fieldset>
+            <button type="submit">Review report entries</button>
             <div class="tool-result" aria-live="polite"></div>
           </form>
         </details>
@@ -339,6 +367,27 @@
             <label>Steps you have taken since <textarea name="steps" maxlength="500" required></textarea></label>
             <button type="submit">Draft letter</button>
             <div class="tool-result letter-result" aria-live="polite"></div>
+          </form>
+        </details>
+
+        <details class="tool-card" id="tool-disputes">
+          <summary><span>11</span> Dispute &amp; Response Tracker</summary>
+          <p>Keep a temporary log of dates and responses you enter. Due dates are your own entries—not legal deadline calculations. No alerts are sent; entries disappear when you leave or refresh. Do not enter full account numbers or Social Security numbers, and do not upload documents.</p>
+          <form id="dispute-form">
+            <label>Account or item nickname <input name="account" maxlength="80" required></label>
+            <label>Bureau or company contacted <input name="recipient" maxlength="80" required></label>
+            <label>Date sent <input name="sent" type="date" required></label>
+            <label>Response due date (from your own records) <input name="due" type="date"></label>
+            <label>Current status
+              <select name="status"><option>Sent</option><option>Acknowledged</option><option>Awaiting response</option><option>Response received</option><option>Follow-up needed</option></select>
+            </label>
+            <label>Response outcome
+              <select name="outcome"><option value="pending">Not received</option><option value="corrected">Corrected</option><option value="deleted">Deleted</option><option value="updated">Updated</option><option value="verified">Verified as reported</option><option value="other">Other</option></select>
+            </label>
+            <label>Evidence checklist (descriptions only; do not upload documents) <textarea name="evidence" maxlength="500" placeholder="For example, report dated May 2026; copy of billing statement"></textarea></label>
+            <button type="submit">Add tracker entry</button>
+            <div class="tool-result" aria-live="polite"></div>
+            <div id="dispute-entries" aria-live="polite"></div>
           </form>
         </details>
 

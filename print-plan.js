@@ -7,6 +7,15 @@ document.getElementById("print-plan").addEventListener("click", () => {
       text: card.querySelector(".tool-result").textContent.trim()
     }))
     .filter(result => result.text);
+  const disputeEntries = [...document.querySelectorAll("#dispute-entries .dispute-entry")];
+  if (disputeEntries.length) {
+    results.push({
+      title: "Dispute & Response Tracker",
+      text: disputeEntries.map(entry =>
+        [...entry.querySelectorAll("h5, p")].map(node => node.textContent).join("\n")
+      ).join("\n\n")
+    });
+  }
   const hasSnapshot = overall.textContent !== "—";
   if (!hasSnapshot && !results.length) {
     status.textContent = "Calculate a card snapshot or generate a toolkit result before printing.";

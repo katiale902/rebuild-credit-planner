@@ -74,19 +74,6 @@ test("timeline reports an already reached target", () => {
   assert.match(app.run("timeline-form", { monthly: "100" }), /already at or below 30%/);
 });
 
-test("bureau comparison distinguishes differences from unknown values", () => {
-  const app = setup([]);
-  const result = app.run("bureau-form", {
-    account: "Card", equifax: "open", experian: "open", transunion: "",
-    equifaxBalance: "100", experianBalance: "200", transunionBalance: "",
-    equifaxDate: "", experianDate: "", transunionDate: ""
-  });
-  assert.match(result, /Status: match/);
-  assert.match(result, /Balance: differ/);
-  assert.match(result, /Unknown: TransUnion/);
-  assert.match(result, /Last reported date: not enough information/);
-});
-
 test("optimizer allocates to higher utilization first and caps at balances", () => {
   const app = setup([
     { name: "Lower", balance: 100, limit: 1000, utilization: 10 },

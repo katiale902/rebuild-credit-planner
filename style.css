@@ -26,11 +26,14 @@ body {
   line-height: 1.5;
 }
 
-button, input { font: inherit; }
+button, input, select, textarea { font: inherit; }
 button { cursor: pointer; }
 
 button:focus-visible,
 input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+summary:focus-visible,
 a:focus-visible {
   outline: 3px solid #80b7e5;
   outline-offset: 3px;
@@ -87,6 +90,7 @@ nav {
 }
 
 .nav-future { color: #687180; }
+.nav-link { color: #43544a; text-decoration: none; }
 
 .nav-future small {
   margin-left: 4px;
@@ -381,6 +385,63 @@ h1 span { color: var(--green); }
   font-size: 12px;
   margin-bottom: 0;
 }
+
+.recovery-section { margin: 70px 0; }
+.tools-intro { max-width: 800px; color: #5f6872; font-size: 14px; }
+.tools-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+  align-items: start;
+  gap: 16px;
+  margin-top: 24px;
+}
+.tool-card {
+  min-width: 0;
+  padding: 22px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  box-shadow: var(--shadow);
+}
+.tool-card summary { cursor: pointer; font-weight: 700; }
+.tool-card summary span { color: var(--green); margin-right: 8px; }
+.tool-card p { color: #5f6872; font-size: 13px; }
+.tool-card form { display: grid; gap: 12px; }
+.tool-card label:not(.check) { display: grid; gap: 5px; font-size: 13px; font-weight: 650; }
+.tool-card input:not([type="checkbox"]),
+.tool-card select,
+.tool-card textarea {
+  width: 100%;
+  min-width: 0;
+  padding: 10px;
+  border: 1px solid #cfd7df;
+  border-radius: 8px;
+  background: #fff;
+  color: var(--ink);
+}
+.tool-card textarea { min-height: 85px; resize: vertical; }
+.tool-card fieldset { display: grid; gap: 9px; border: 0; padding: 0; margin: 0; }
+.tool-card legend { margin-bottom: 8px; font-size: 13px; font-weight: 650; }
+.tool-card .check { display: flex; align-items: flex-start; gap: 8px; font-size: 13px; }
+.tool-card .check input { margin-top: 4px; }
+.tool-card button {
+  padding: 11px 15px;
+  border: 0;
+  border-radius: 9px;
+  background: #252a31;
+  color: white;
+  font-weight: 650;
+}
+.tool-result:not(:empty) {
+  padding: 14px;
+  border-radius: 10px;
+  background: #f0f8f1;
+  color: #24352a;
+  font-size: 13px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.tool-card a { color: #28643f; }
 
 .results-panel {
   background: linear-gradient(140deg,

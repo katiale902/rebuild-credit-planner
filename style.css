@@ -386,8 +386,38 @@ h1 span { color: var(--green); }
   margin-bottom: 0;
 }
 
+.save-plan { margin-top: 24px; padding-top: 18px; border-top: 1px solid var(--line); }
+.save-option { display: flex; align-items: flex-start; gap: 8px; font-size: 13px; font-weight: 650; }
+.save-option input { margin-top: 4px; }
+.save-plan p { color: #5f6872; font-size: 12px; }
+.save-plan button {
+  border: 1px solid #cfd7df;
+  border-radius: 8px;
+  padding: 8px 12px;
+  background: #fff;
+  color: #333b44;
+}
+
 .recovery-section { margin: 70px 0; }
 .tools-intro { max-width: 800px; color: #5f6872; font-size: 14px; }
+.print-action {
+  margin: 24px 0;
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  background: #fff;
+}
+.print-action h3 { margin: 0; font-size: 18px; }
+.print-action p { margin: 8px 0; color: #5f6872; font-size: 13px; }
+.print-action button {
+  padding: 10px 14px;
+  border: 0;
+  border-radius: 9px;
+  background: #252a31;
+  color: #fff;
+  font-weight: 650;
+}
+.printable-plan { display: none; }
 .goal-finder {
   display: block;
   margin: 28px 0 42px;
@@ -802,4 +832,12 @@ footer {
 
 @media (prefers-reduced-motion: reduce) {
   .linear-fill { transition: none; }
+}
+
+@media print {
+  body.printing-plan > header, body.printing-plan > main, body.printing-plan > footer { display: none; }
+  body.printing-plan .printable-plan { display: block; color: #000; font-size: 12pt; }
+  .printable-plan h1 { font-size: 24pt; letter-spacing: normal; }
+  .printable-plan section { break-inside: avoid; margin: 20px 0; }
+  .printable-plan p { white-space: pre-wrap; overflow-wrap: anywhere; }
 }

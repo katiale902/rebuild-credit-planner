@@ -40,11 +40,19 @@ The first feature will help users:
 - Review application readiness and profile strengths, draft a truthful
   goodwill request, and create a maintenance checklist.
 
-All tools run locally in the browser. No information is saved or uploaded;
-refreshing or leaving the page clears the entries and results. The tools do
+All tools run locally in the browser; nothing is uploaded. By default nothing
+is saved. You can opt in to saving card names, balances, limits, APRs, minimums
+and your target in this browser, and delete the saved plan at any time. Browser
+storage is not encrypted and may be readable by others using the device.
+Toolkit entries and results are never saved and disappear when you refresh or
+leave. The tools do
 not access credit reports, contact creditors or bureaus, submit disputes,
-send reminders, or predict credit scores or lending decisions. Estimates
-exclude interest, fees, new purchases, and other changes.
+send reminders, or predict credit scores or lending decisions. The timeline
+and optimizer estimate monthly interest using entered APRs and fixed minimums;
+fees, new purchases and changes in rates or limits are excluded. The snapshot
+payment target is a simple calculation that excludes interest. You can print
+the current snapshot and generated toolkit results; printed pages may contain
+sensitive information.
 
 ## Principles
 
@@ -62,7 +70,7 @@ In development — private testing.
 
 HTML, CSS, JavaScript.
 
-Run focused tests with `node --test tests/recovery-tools.test.js`.
+Run focused tests with `node --test tests/*.test.js`.
 
 ## Disclaimer
 

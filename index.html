@@ -9,7 +9,10 @@
   <title>REBUILD — Credit Recovery Planner</title>
   <link rel="stylesheet" href="style.css">
   <script src="script.js" defer></script>
+  <script src="payment-planning.js" defer></script>
   <script src="recovery-tools.js" defer></script>
+  <script src="planner-storage.js" defer></script>
+  <script src="print-plan.js" defer></script>
 </head>
 <body>
   <header class="site-header">
@@ -55,6 +58,8 @@
           <h2>Your credit cards</h2>
           <p class="subtext">
             Add open revolving cards to understand your combined utilization.
+            APR and minimum payment are optional for the snapshot, but required
+            for the payment tools below.
           </p>
         </div>
 
@@ -80,6 +85,15 @@
           Calculate my plan <span aria-hidden="true">↗</span>
         </button>
         <p id="error" class="error" role="alert"></p>
+        <div class="save-plan">
+          <label class="save-option">
+            <input id="save-plan" type="checkbox" aria-describedby="save-plan-description">
+            Save my card plan on this device
+          </label>
+          <p id="save-plan-description">Optional. Card names, balances, limits, APRs, minimums and target are stored in this browser without encryption. Anyone using this browser may be able to read them. Toolkit entries are not saved.</p>
+          <button id="delete-plan" type="button">Delete saved card plan</button>
+          <p id="save-status" role="status" aria-live="polite"></p>
+        </div>
       </div>
 
       <div class="panel results-panel">
@@ -88,7 +102,7 @@
           <span class="snapshot-label">Live calculation</span>
         </div>
 
-        <div class="utilization-section">
+        <div class="utilization-section" aria-live="polite">
           <div class="utilization-copy">
             <p id="overall-utilization" class="hero-number">—</p>
             <p class="metric-caption">Overall utilization</p>
@@ -155,9 +169,17 @@
           <p class="eyebrow">YOUR RECOVERY TOOLKIT</p>
           <h2>Make your next move.</h2>
         </div>
-        <p>Manual entry only. Nothing is saved or sent.</p>
+        <p>Manual entry only. Toolkit entries are not saved or sent.</p>
       </div>
-      <p class="tools-intro">These educational tools use only what you enter here. They cannot see your reports, predict scores or decisions, file disputes, or send reminders. Information disappears when you leave or refresh.</p>
+      <p class="tools-intro">These educational tools use only what you enter here. They cannot see your reports, predict scores or decisions, file disputes, or send reminders. Toolkit entries disappear when you leave or refresh.</p>
+      <div class="print-action">
+        <div>
+          <h3>Take your action plan with you</h3>
+          <p>Print the current calculated snapshot and any generated toolkit results. These may contain sensitive details; check your printer and keep the pages secure.</p>
+        </div>
+        <button id="print-plan" type="button">Print action plan</button>
+        <p id="print-status" role="status"></p>
+      </div>
       <nav class="goal-finder" aria-labelledby="goal-finder-heading">
         <div>
           <p class="eyebrow">START HERE</p>
@@ -183,9 +205,9 @@
         <div class="tools-grid">
         <details class="tool-card" id="tool-timeline">
           <summary><span>01</span> Credit Recovery Timeline</summary>
-          <p>Estimate how long it could take to reach the utilization target selected above.</p>
+          <p>Estimate how long it could take to reach the utilization target selected above, using each card's APR and minimum payment.</p>
           <form id="timeline-form">
-            <label>Amount available each month for reducing balances ($)
+            <label>Total monthly card-payment budget, including minimums ($)
               <input name="monthly" type="number" min="0.01" step="0.01" required>
             </label>
             <button type="submit">Build timeline</button>
@@ -195,9 +217,9 @@
 
         <details class="tool-card" id="tool-optimizer">
           <summary><span>07</span> Credit Utilization Optimizer</summary>
-          <p>Explore a payment allocation using the cards above. Pay required minimums first.</p>
+          <p>Explore a monthly payment allocation using the APR and minimum payment for each card above.</p>
           <form id="optimizer-form">
-            <label>Amount to allocate to card balances ($)
+            <label>Total monthly card-payment budget, including minimums ($)
               <input name="budget" type="number" min="0.01" step="0.01" required>
             </label>
             <button type="submit">Explore allocation</button>
@@ -382,8 +404,9 @@
 
   <footer>
     <span class="footer-brand">REBUILD<span> / </span> Financial clarity</span>
-    <span>Calculations stay in your browser. Nothing is saved or uploaded.</span>
+    <span>Calculations stay in your browser. Card-plan saving is optional; nothing is uploaded.</span>
     <span>© 2026 REBUILD</span>
   </footer>
+  <section id="printable-plan" class="printable-plan" aria-label="Printable action plan"></section>
 </body>
 </html>

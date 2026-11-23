@@ -3,6 +3,7 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 const vm = require("node:vm");
+const { estimatePaymentPlan } = require("../payment-planning.js");
 
 function setup(cards) {
   const elements = new Map();
@@ -36,7 +37,10 @@ function setup(cards) {
     window: { addEventListener(type, handler) { windowListeners[type] = handler; } },
     cardList,
     target: 30,
-    readCards: () => cards,
+    readCards: () => cards.map(card => ({
+      aprText: "0", minimumText: card.balance > 0 ? "0.01" : "0", ...card
+    })),
+    estimatePaymentPlan,
     money: value => value.toLocaleString("en-US", { style: "currency", currency: "USD" }),
     FormData: class {
       constructor(form) { this.data = form.data; }
@@ -62,7 +66,7 @@ function setup(cards) {
 
 test("timeline rounds a small remaining payment up to one month", () => {
   const app = setup([{ name: "Card", balance: 300.01, limit: 1000, utilization: 30.001 }]);
-  assert.match(app.run("timeline-form", { monthly: "1000000000" }), /About 1 month/);
+  assert.match(app.run("timeline-form", { monthly: "1000000000" }), /Estimated 1 month/);
 });
 
 test("timeline reports an already reached target", () => {
@@ -89,8 +93,8 @@ test("optimizer allocates to higher utilization first and caps at balances", () 
     { name: "Higher", balance: 300, limit: 500, utilization: 60 }
   ]);
   const result = app.run("optimizer-form", { budget: "500" });
-  assert.match(result, /Higher: \$300\.00/);
-  assert.match(result, /Lower: \$100\.00/);
+  assert.match(result, /Higher: \$300\.00 payment/);
+  assert.match(result, /Lower: \$100\.00 payment/);
   assert.match(result, /Unallocated: \$100\.00/);
 });
 

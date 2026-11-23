@@ -2,7 +2,7 @@
 /*
  * REBUILD v0.3
  * Premium dashboard / multi-card planner
- * Browser-only calculations; no storage or network calls.
+ * Browser-only calculations; optional local card-plan storage.
  */
 
 const cardList = document.getElementById("card-list");
@@ -71,6 +71,8 @@ function addCard() {
 
   const card = document.createElement("div");
   card.className = "account-card";
+  card.setAttribute("role", "group");
+  card.setAttribute("aria-labelledby", `account-title-${id}`);
 
   const summary = document.createElement("div");
   summary.className = "account-summary";
@@ -85,6 +87,7 @@ function addCard() {
 
   const title = document.createElement("strong");
   title.className = "account-name";
+  title.id = `account-title-${id}`;
   title.textContent = `Card ${id}`;
 
   const detail = document.createElement("span");
@@ -111,8 +114,14 @@ function addCard() {
   const limitField = makeInput(
     "Limit ($)", "number", "limit", "5000", `limit-${id}`
   );
+  const aprField = makeInput(
+    "Purchase APR (%)", "number", "apr", "19.99", `apr-${id}`
+  );
+  const minimumField = makeInput(
+    "Monthly minimum ($)", "number", "minimum", "35", `minimum-${id}`
+  );
 
-  fields.append(nameField, balanceField, limitField);
+  fields.append(nameField, balanceField, limitField, aprField, minimumField);
 
   const remove = document.createElement("button");
   remove.type = "button";
@@ -124,6 +133,7 @@ function addCard() {
     card.remove();
     resetResults();
     error.textContent = "";
+    document.getElementById("add-card").focus();
   });
 
   card.append(summary, fields, remove);
@@ -192,6 +202,8 @@ function readCards() {
       name,
       balance,
       limit,
+      aprText: element.querySelector(".apr").value.trim(),
+      minimumText: element.querySelector(".minimum").value.trim(),
       utilization: balance / limit * 100
     };
   });
@@ -277,7 +289,10 @@ function calculate() {
 }
 
 document.getElementById("add-card")
-  .addEventListener("click", addCard);
+  .addEventListener("click", () => {
+    addCard();
+    cardList.lastElementChild.querySelector(".name").focus();
+  });
 
 document.getElementById("calculate")
   .addEventListener("click", calculate);

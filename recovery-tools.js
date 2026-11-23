@@ -1,6 +1,5 @@
 /*
- * Recovery tools use only in-memory, user-supplied information.
- * The existing planner supplies readCards(), target, and money().
+ * Recovery tool entries remain in memory. The planner supplies card data.
  */
 
 function showResult(form, message) {
@@ -23,6 +22,21 @@ function plannerCards() {
     if (cards.some(card => card.balance > 1000000000 || card.limit > 1000000000)) {
       return { error: "For these estimates, enter card amounts of $1 billion or less per card." };
     }
+    for (const card of cards) {
+      const apr = Number(card.aprText);
+      const minimum = Number(card.minimumText);
+      if (card.aprText === "" || card.minimumText === "" ||
+          card.limit < 0.01 ||
+          [card.balance, card.limit, minimum].some(value =>
+            Math.abs(value * 100 - Math.round(value * 100)) > 0.000001) ||
+          !Number.isFinite(apr) || apr < 0 || apr > 1000 ||
+          !Number.isFinite(minimum) || minimum < 0 || minimum > 1000000000 ||
+          (card.balance > 0 && minimum === 0)) {
+        return { error: `Enter valid amounts to the nearest cent, an APR from 0% to 1000%, and a monthly minimum for ${card.name}. A card with a balance needs a minimum greater than zero.` };
+      }
+      card.apr = apr;
+      card.minimum = minimum;
+    }
     return { cards };
   } catch (error) {
     return { error: error.message };
@@ -42,10 +56,11 @@ registerTool("timeline-form", data => {
   if (result.error) return result.error;
   const balance = result.cards.reduce((sum, card) => sum + card.balance, 0);
   const limit = result.cards.reduce((sum, card) => sum + card.limit, 0);
-  const needed = Math.ceil(Math.max(0, balance - limit * target / 100) * 100 - 0.000001) / 100;
-  if (needed === 0) return `Your current combined utilization is already at or below ${target}%. Continue making required payments.`;
-  const months = Math.ceil(Math.round(needed * 100) / Math.round(monthly * 100));
-  return `About ${months.toLocaleString("en-US")} month${months === 1 ? "" : "s"} to reduce balances by ${money(needed)} and reach ${target}% combined utilization, if ${money(monthly)} reduces principal each month. This is not a score timeline. Interest, fees, purchases, changing limits and reporting delays can change the result. Include required payments in your budget and prioritize essentials.`;
+  if (balance <= limit * target / 100) return `Your current combined utilization is already at or below ${target}%. Continue making required payments.`;
+  const plan = estimatePaymentPlan(result.cards, monthly, target);
+  if (plan.status === "minimums") return `The budget does not cover the entered minimums in month ${plan.month} (estimated ${money(plan.minimumTotal)}). Review your amounts and contact creditors about options if necessary.`;
+  if (plan.status !== "reached") return "This scenario did not reach your target within 1,200 months, or the projected balance grew too large. Review your budget and consider contacting your creditors.";
+  return `Estimated ${plan.months.toLocaleString("en-US")} month${plan.months === 1 ? "" : "s"} to reach ${target}% combined utilization, including approximately ${money(plan.totalInterest)} in modeled interest. This is not a score timeline. The estimate assumes fixed APRs, fixed entered minimums, monthly interest of APR divided by 12, payments at month end, and no new purchases, fees or limit changes. Actual interest, minimums and reporting dates vary. Prioritize essentials.`;
 });
 
 registerTool("negative-form", data => {
@@ -126,14 +141,12 @@ registerTool("optimizer-form", data => {
   if (budget === null || budget <= 0) return "Enter an amount greater than zero and no more than $1 billion.";
   const result = plannerCards();
   if (result.error) return result.error;
-  let remaining = budget;
-  const cards = [...result.cards].sort((a, b) => b.utilization - a.utilization);
-  const allocations = cards.map(card => {
-    const payment = Math.min(remaining, card.balance);
-    remaining = Math.max(0, remaining - payment);
-    return `${card.name}: ${money(payment)} (balance after: ${money(card.balance - payment)})`;
-  });
-  return `Illustrative highest-utilization-first allocation:\n${allocations.join("\n")}${remaining > 0.000001 ? `\nUnallocated: ${money(remaining)}.` : ""}\n\nThis simple scenario does not account for minimum payments, interest rates, fees, new purchases or statement dates. Cover required minimums first. It does not guarantee a score change and may not minimize interest.`;
+  const plan = estimatePaymentPlan(result.cards, budget, target, 1);
+  if (plan.status === "minimums") return `The budget does not cover the entered minimums (estimated ${money(plan.minimumTotal)}). Review your amounts and contact creditors about options if necessary.`;
+  if (!plan.firstMonth) return "The projected balance is too large to estimate. Review your amounts.";
+  const { cards, interest, unused } = plan.firstMonth;
+  const allocations = cards.map(card => `${card.name}: ${money(card.payment)} payment; estimated balance after interest and payment: ${money(card.balance)}`);
+  return `Estimated first-month allocation:\n${allocations.join("\n")}${unused ? `\nUnallocated: ${money(unused)}.` : ""}\nEstimated interest added: ${money(interest)}.\n\nThis scenario pays entered minimums first, then allocates extra to the highest remaining utilization. It assumes monthly interest of APR divided by 12 and a month-end payment. Actual minimums and interest vary; fees, new purchases and different APRs are excluded. This does not predict a score change or minimize interest.`;
 });
 
 registerTool("goodwill-form", data => {

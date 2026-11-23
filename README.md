@@ -1,87 +1,262 @@
-# rebuild-credit-planner
-A privacy first credit rebuilding tool helping users understand credit utilization, plan payments, and make informed financial decisions.
-
 # REBUILD
 
-A privacy-first credit rebuilding tool.
+A privacy-first credit recovery planner intended to help people understand
+their credit information, prioritize payments, and take practical next steps.
+
+**Status: test-only MVP. Not ready for real consumer data or production use.**
+The privacy and service disclosures are drafts, not legal terms. Financial
+and legal guidance, security controls, vendor configuration, and accessibility
+require further review.
 
 ## MVP preview
 
-The planner calculates utilization and a payment target for multiple cards:
+The dashboard uses a compact desktop sidebar and mobile bottom navigation:
+
+![Desktop dashboard with sidebar navigation and an example credit snapshot](assets/mvp-navigation.png)
+
+<img src="assets/mvp-mobile.png" alt="Mobile dashboard with bottom navigation" width="320">
 
 ![Credit utilization planner showing two example cards, 36% utilization, and a $300 payment target](assets/mvp-planner.png)
 
-The recovery toolkit provides educational tools, including a timeline,
-manual report review, and a session-only dispute tracker:
-Choose a goal to open a suggested tool, or browse tools grouped by purpose:
+![Recovery toolkit grouped by purpose, including connected-card sandbox reports](assets/mvp-toolkit.png)
 
-![Recovery toolkit with goal links and ten tools grouped by purpose](assets/mvp-toolkit.png)
+Screenshots use fictional data. Open `index.html` in a browser to try the
+manual tools without creating an account.
 
-The screenshots use fictional example data. To try the MVP, open `index.html`
-in a browser.
+## Product journeys
 
-## Mission
+These are intended journeys, not a claim that every step is implemented.
 
-Make credit recovery easier to understand, especially for
-people managing debt, damaged credit, and limited budgets.
+### 1. New-consumer onboarding
 
-## Credit planner and recovery toolkit
+The intended journey is account creation; email and password, MFA and identity
+verification as appropriate; acceptance of privacy and service disclosures;
+choice of an authorized connection or report upload; a financial profile;
+initial analysis; and a prioritized roadmap with progress.
 
-The first feature will help users:
+**Preview:** Optional Supabase email/password authentication and required TOTP
+MFA, draft-notice acknowledgment, a manual-card or Plaid Sandbox data choice,
+goals, monthly budget and priority, card-utilization analysis, and a
+rule-based roadmap with saved progress. The test profile is protected by
+row-level security requiring the account owner and an MFA-verified session.
+Existing manual tools remain available without an account.
 
-- Calculate their credit utilization.
-- Explore different utilization targets.
-- Estimate payments needed to reach those targets.
-- Understand the limitations of credit-score predictions.
-- Estimate a utilization timeline and explore a payment allocation using
-  their manually entered cards.
-- Compare manually entered account status, balances, credit limits, payment
-  histories, and dates across bureaus; review possible duplicate collections
-  and older first-delinquency dates without treating a difference as proof of
-  an error.
-- Keep a session-only dispute and response log with user-entered dates and
-  evidence descriptions. It sends no reminders and does not determine legal
-  deadlines or whether an investigation was adequate.
-- Consider collection resolution and identity theft recovery steps.
-- Review application readiness and profile strengths, draft a truthful
-  goodwill request, and create a maintenance checklist.
+**Not yet available:** Approved privacy/service terms and legally valid
+acceptance, identity verification beyond email confirmation, secure credit
+report upload, real account connections, and complete credit-report analysis.
+Email confirmation must be enabled in the Supabase test project.
 
-All tools run locally in the browser; nothing is uploaded. By default nothing
-is saved. You can opt in to saving card names, balances, limits, APRs, minimums
-and your target in this browser, and delete the saved plan at any time. Browser
-storage is not encrypted and may be readable by others using the device.
-Toolkit entries, report comparisons, and dispute logs are never saved and
-disappear when you refresh or leave. Report comparisons are manual; they do
-not scan reports, generate AI dispute strategies or letters, or establish that
-an account is inaccurate, duplicated, or obsolete. The tracker only counts
-down dates you enter while the page is open; it does not calculate legal
-deadlines or send reminders. The tools do not access credit reports, contact
-creditors or bureaus, submit disputes, or predict credit scores or lending decisions. The timeline
-and optimizer estimate monthly interest using entered APRs and fixed minimums;
-fees, new purchases and changes in rates or limits are excluded. The snapshot
-payment target is a simple calculation that excludes interest. You can print
-the current snapshot and generated toolkit results; printed pages may contain
-sensitive information.
+### 2. Credit rebuilding
 
-## Principles
+The intended journey imports current credit information, identifies positive
+and negative factors, reviews balances and utilization, prioritizes payment
+obligations, evaluates credit-building options, sets monthly goals, and
+monitors subsequent reports and progress.
 
-- Privacy by default.
-- No bank connections required.
-- No misleading credit repair promises.
-- Clear and accessible financial education.
-- Free access to essential features.
+**Available in part:** Manual card entry, utilization and payment-target
+calculations, illustrative payment allocation and timeline, a monthly budget
+and educational roadmap, and on-demand Plaid Sandbox card reports.
+Calculations may include simplified interest and minimum payments; they are
+not payoff schedules or score predictions.
 
-## Project Status
+**Not yet available:** Real credit-report import or ongoing report monitoring,
+verified positive/negative factor analysis, real account synchronization,
+automated payment or utilization alerts, subscriptions and bank-balance
+forecasting, overspending warnings, or persistent follow-up reminders.
 
-In development — private testing.
+### 3. Reporting-error resolution
 
-## Technology
+The intended journey identifies a questionable entry, compares source
+documents and bureau records, records the consumer's explanation, prepares
+an evidence-supported dispute, obtains explicit consumer approval, submits
+through the appropriate bureau or furnisher, tracks responses, compares
+updated reporting, and closes the case.
 
-HTML, CSS, JavaScript.
+**Available in part:** Manual comparisons of bureau statuses, balances, limits,
+payment-history summaries and dates; cautious prompts for potential duplicate
+collections or older delinquency dates; and a session-only dispute log with
+user-entered deadlines, outcomes and evidence descriptions. Differences are
+not proof of an error or an inadequate investigation.
 
-Run focused tests with `node --test tests/*.test.js`.
+**Not yet available:** Document upload/scanning or storage, AI dispute
+letters or personalized legal strategies, consumer approval and submission
+flows, automated deadlines or reminders, bureau-response ingestion or
+investigation analysis, persistent case management, and automated
+verification of corrected, deleted, verified, or updated accounts.
+
+### 4. Financial recovery plan
+
+The intended AI coach prioritizes immediate, seven-day, 30-day, 90-day, and
+longer-term actions.
+
+**Preview:** A transparent rule-based checklist covers those time horizons
+using the selected goal, priority, budget, and current card-utilization
+analysis. It is not AI and does not predict scores or lending decisions.
+
+**Not yet available:** An AI coach, personalized credit-score projections,
+score-impact simulators, or an estimated date for reaching a target score.
+
+## Toolkit and requested enhancements
+
+The current manual, educational toolkit includes:
+
+- A credit recovery timeline and utilization optimizer.
+- Negative-account guidance and manual bureau comparisons.
+- Collection resolution and identity-theft recovery guidance.
+- Application readiness and credit-profile strength reviews.
+- A truthful goodwill-letter draft and a maintenance checklist.
+
+These are not automated credit-report analysis, legal determinations, or
+personalized financial advice. Future enhancements requested for the product
+include:
+
+- **Report intelligence:** Import and compare all three bureau reports;
+  identify possible inaccuracies, duplicate collections, incorrect payment
+  histories, obsolete items, and incorrect balances or limits; alert on
+  inconsistent reporting; and explain possible errors in plain English.
+  Detection must remain reviewable and not treat a flag as proof.
+- **Disputes:** Data-grounded AI drafts and account-specific strategies;
+  evidence organization, deadlines and follow-ups; response analysis,
+  potential investigation deficiencies, and tracking of corrected, deleted,
+  verified or updated accounts. Submission must require explicit approval.
+- **Scenarios:** Credit-score and what-if simulations, improvement and target
+  date estimates, and estimates of the effects of utilization, payoff, late
+  payments, collections, and credit age. No such score estimates exist today.
+- **Collections:** Account tracking, validation requests, settlement comparisons,
+  pay-for-delete policy notes, a collection-agency directory, state
+  statute-of-limitations education, payoff prioritization, payment
+  arrangements, and original-creditor versus collector identification.
+- **Prevention and planning:** Upcoming-payment reminders, late-payment and
+  overspending warnings, utilization and limit monitoring, emergency payment
+  planning, subscriptions, bank-balance and bill forecasting, and personalized
+  recovery plans.
+- **Connected cards:** Authorized real-account connections with daily and
+  weekly in-app reports and suggestions. Today's integration is Sandbox-only
+  and generates reports on demand.
+
+## Privacy and data handling
+
+- Manual planner and toolkit entries stay in the browser. Card-plan saving
+  is optional, local, unencrypted, and can be deleted in the planner.
+- Report comparisons, dispute entries, and evidence descriptions are
+  session-only and disappear on refresh or leaving the page.
+- In the optional onboarding preview, Supabase stores the test account and
+  the selected goal, monthly budget, priority, draft-notice acknowledgment,
+  and roadmap progress. Card balances and report details are not saved to the
+  Supabase profile. The profile can be deleted in the app; account deletion
+  is not yet implemented.
+- Supabase session tokens are kept in browser session storage for this
+  preview. Shared-device users must sign out and protect access to the browser.
+- Plaid Sandbox is optional and receives test connection data. It does not
+  connect real accounts. See the sandbox setup below.
+- The printable action plan may contain sensitive information. Check its
+  contents and protect printed pages.
+
+## Security requirements and readiness
+
+The intended production requirements include encryption in transit and at
+rest; strong MFA and session management; role-based access and separate
+consumer data boundaries; secure document upload and scanning; access and
+activity audit trails; secret and API-key management; automated vulnerability
+scanning; backups and disaster recovery; breach detection and incident
+response; retention and deletion controls; vendor assessments; and independent
+penetration testing.
+
+The current preview is **not a completed security program**. It includes a
+test-only MFA flow, an account-owner/AAL2 row-level policy for the onboarding
+profile, and local-only Plaid Sandbox token handling. HTTPS applies to
+Supabase and Plaid connections; the local development server uses HTTP on
+loopback. Encryption-at-rest configuration, production roles and session
+policies, auditing, scanning, recovery, monitoring, retention, full account
+deletion, vendor assessments, and independent testing are not established or
+verified here. Do not expose the local server to the internet or use real
+consumer information.
+
+## Running the preview
+
+Manual tools can be used by opening `index.html` directly. For the optional
+onboarding or Plaid Sandbox previews, use Python 3.10 or later:
+
+```sh
+python3 -m venv .venv
+. .venv/bin/activate
+python -m pip install -r requirements.txt
+python -m uvicorn backend:app --host 127.0.0.1 --port 3000
+```
+
+Open `http://127.0.0.1:3000`. Manual tools do not require either provider.
+The preview uses in-memory sessions and must run as a single local process;
+do not expose it to the internet. To rebuild the bundled onboarding script
+after editing its source, use Node.js 20.3 or later and run `npm ci` followed
+by `npm run build:onboarding`.
+
+### Supabase onboarding test setup
+
+1. Create a dedicated **test** Supabase project. Enable email confirmation and
+   TOTP MFA, and configure the local site URL and redirect allowlist for
+   `http://127.0.0.1:3000`.
+2. Apply [`supabase/onboarding.sql`](supabase/onboarding.sql) in that test
+   project's SQL editor. Review its owner-and-AAL2 row-level security policy.
+3. Set `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` in the local server's
+   environment. Use the publishable key or legacy `anon` key only; never use
+   a `service_role` or secret key in the browser or commit credentials.
+4. Restart the server, create a test account, confirm its email, and enroll
+   or verify its authenticator. Draft notices are **not** final legal terms.
+
+The preview stores no card balances in the Supabase profile. When the browser
+session is restored, rerun card analysis to refresh the roadmap's finding.
+It has not been verified against a configured live Supabase project.
+
+### Plaid Sandbox setup
+
+Set `PLAID_CLIENT_ID` and `PLAID_SECRET` in the local server's environment
+and follow the [Plaid Sandbox guide](https://plaid.com/docs/sandbox/) using
+test institutions and credentials only. Never commit secrets.
+
+The server stores sandbox access tokens only in memory. Use **Disconnect
+sandbox account** before the eight-hour session expires or the server stops:
+expiry and restart do not revoke the item at Plaid. Reports are generated on
+demand, not delivered on a schedule. Daily and seven-day windows use UTC,
+exclude pending transactions, and show net posted activity by currency.
+Returned balances and limits may be stale.
+
+## Target technology stack
+
+This is the planned architecture, not the current MVP implementation:
+
+| Component | Planned technology |
+| --- | --- |
+| Frontend | Next.js |
+| Mobile | Responsive web first; React Native later |
+| Backend | Python and FastAPI |
+| Database | Supabase PostgreSQL |
+| Authentication | Supabase Auth |
+| AI | OpenAI API |
+| Document storage | Private encrypted storage |
+| PDF extraction | OCR and document parsing |
+| Hosting | Vercel and a cloud backend |
+| Payments | Stripe, after compliance review |
+
+The current local preview uses FastAPI for its Sandbox and onboarding
+configuration endpoints. The onboarding preview uses Supabase Auth and a test
+PostgreSQL profile schema, but has not been verified against a configured
+project. The Next.js frontend, production backend, AI integration, document
+storage and extraction, cloud deployment, and payments are not implemented.
+Secure document handling and the production security requirements above must
+be addressed before using real consumer data.
+
+## Development
+
+The current MVP uses HTML, CSS, JavaScript, an optional local FastAPI server, the
+Supabase JavaScript SDK for onboarding, and a Plaid Sandbox integration.
+
+```sh
+npm test
+python -m unittest discover -s tests -p 'test_*.py'
+```
 
 ## Disclaimer
 
-REBUILD is an educational tool, not a credit repair
-service or a provider of financial or legal advice.
+REBUILD is educational software, not a credit repair service or financial or
+legal advice. It cannot guarantee removal of accurate information, a credit
+score change, lending approval, or a particular recovery timeline.

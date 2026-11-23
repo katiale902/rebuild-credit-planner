@@ -16,23 +16,42 @@
   <script src="dispute-tracker.js" defer></script>
   <script src="planner-storage.js" defer></script>
   <script src="print-plan.js" defer></script>
+  <script src="plaid-client.js" defer></script>
+  <script src="navigation.js" defer></script>
+  <script src="onboarding.bundle.js" defer></script>
 </head>
 <body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
   <header class="site-header">
     <div class="header-inner">
-      <a class="brand" href="index.html" aria-label="REBUILD home">
+      <a class="brand" href="#planner" aria-label="REBUILD home">
         REBUILD<span class="brand-mark"></span>
       </a>
-      <nav aria-label="Main navigation">
-        <span class="nav-active">Planner</span>
-        <a class="nav-link" href="#recovery-tools">Recovery tools</a>
-        <span class="nav-future">Learn <small>Soon</small></span>
-      </nav>
+      <span class="header-caption">YOUR CREDIT RECOVERY WORKSPACE</span>
     </div>
   </header>
 
-  <main>
-    <section class="hero">
+  <nav class="app-nav" aria-label="Main navigation">
+    <a class="app-nav-link" href="#planner" aria-current="location">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"></rect><path d="M3 9h18M8 14h3M8 17h6"></path></svg>
+      <span>Planner</span>
+    </a>
+    <a class="app-nav-link" href="#insights">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10m6 10V4m6 16v-7m4 7H2"></path></svg>
+      <span>Insights</span>
+    </a>
+    <a class="app-nav-link" href="#recovery-tools">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"></rect><path d="M8 7V5a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2M3 12h18M10 12v2h4v-2"></path></svg>
+      <span>Toolkit</span>
+    </a>
+    <a class="app-nav-link" href="#education">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6c-2.5-2-5.5-2-9-1v14c3.5-1 6.5-1 9 1m0-14c2.5-2 5.5-2 9-1v14c-3.5-1-6.5-1-9 1m0-14v14"></path></svg>
+      <span>Learn</span>
+    </a>
+  </nav>
+
+  <main id="main-content" tabindex="-1">
+    <section class="hero" id="planner" tabindex="-1">
       <div class="hero-art" aria-hidden="true">
         <div class="orb orb-one"></div>
         <div class="orb orb-two"></div>
@@ -51,7 +70,93 @@
           <span>↗ No credit pull</span>
           <span>✓ No account required</span>
         </div>
+        <p><a class="onboarding-start" href="#onboarding">Start onboarding preview ↗</a></p>
       </div>
+    </section>
+
+    <section class="onboarding-panel panel" id="onboarding" aria-labelledby="onboarding-heading">
+      <p class="eyebrow">ONBOARDING PREVIEW</p>
+      <h2 id="onboarding-heading">Build your recovery roadmap.</h2>
+      <p>This is a test-only preview, not a production service. Use test information only. Account setup requires email confirmation and an authenticator app. Manual tools below remain available without an account.</p>
+      <p class="onboarding-warning"><strong>Draft disclosures:</strong> Privacy and service terms are not yet approved. This preview does not collect legal acceptance and must not be used to onboard real consumers.</p>
+      <p id="onboarding-status" role="status" aria-live="polite">Checking onboarding configuration…</p>
+      <p id="onboarding-step" aria-live="polite"></p>
+
+      <form id="onboarding-auth" hidden>
+        <label>Email <input type="email" name="email" autocomplete="email" required></label>
+        <label>Password <input type="password" name="password" autocomplete="current-password" minlength="8" required></label>
+        <div class="onboarding-actions">
+          <button type="submit" name="action" value="signup">Create test account</button>
+          <button type="submit" name="action" value="signin">Sign in</button>
+        </div>
+        <p>Supabase Auth processes your email and password. Verify your email before signing in. Use a test account; additional identity verification is not implemented.</p>
+      </form>
+
+      <div id="onboarding-mfa" hidden>
+        <p id="onboarding-mfa-description"></p>
+        <button id="onboarding-mfa-enroll" type="button" hidden>Set up authenticator</button>
+        <div id="onboarding-mfa-setup" hidden>
+          <p>Scan this code with your authenticator app or enter the setup key. Keep it private.</p>
+          <img id="onboarding-mfa-qr" width="180" height="180" alt="Authenticator setup QR code">
+          <p>Setup key: <code id="onboarding-mfa-secret"></code></p>
+        </div>
+        <form id="onboarding-mfa-form" hidden>
+          <label>Authenticator code <input name="code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" required></label>
+          <button type="submit">Verify MFA</button>
+        </form>
+      </div>
+
+      <form id="onboarding-disclosure" hidden>
+        <p><strong>Draft privacy notice:</strong> Supabase Auth processes account credentials and stores your account email. Supabase also stores the goals, monthly budget, priorities, and roadmap progress you choose to save. Card balances and report details are not saved to your account by this preview. Plaid Sandbox receives test connection data only if you choose to connect it.</p>
+        <p><strong>Draft service notice:</strong> This educational preview provides no financial or legal advice, does not predict scores, does not import credit reports, and does not file disputes or send reminders. Real terms and retention policies require review before launch.</p>
+        <label class="check"><input type="checkbox" name="acknowledge" required> I understand these are draft notices for a test-only preview, not final privacy or service terms.</label>
+        <button type="submit">Continue to data choice</button>
+      </form>
+
+      <form id="onboarding-source" hidden>
+        <fieldset><legend>Choose a data source for this preview</legend>
+          <label class="check"><input type="radio" name="source" value="manual" required> Manually entered cards in the planner</label>
+          <label class="check"><input type="radio" name="source" value="sandbox" required> Plaid Sandbox test cards</label>
+        </fieldset>
+        <p>Credit-report upload and real account connections are not available. For sandbox, first connect a test account in <a href="#tool-connected">Connected Card Reports</a>.</p>
+        <button type="submit">Continue to profile</button>
+      </form>
+
+      <form id="onboarding-profile" hidden>
+        <label>Primary goal
+          <select name="goal" required>
+            <option value="utilization">Reduce card utilization</option>
+            <option value="payment-history">Build consistent payment habits</option>
+            <option value="report-accuracy">Review credit-report accuracy</option>
+            <option value="general">Build a stronger financial routine</option>
+          </select>
+        </label>
+        <label>Total monthly amount available for card payments ($)
+          <input name="budget" type="number" min="0" max="1000000000" step="0.01" required>
+        </label>
+        <label>First priority
+          <select name="priority" required>
+            <option value="minimums">Keep up with required payments</option>
+            <option value="balances">Review card balances</option>
+            <option value="reports">Review credit reports</option>
+          </select>
+        </label>
+        <button type="submit">Analyze and create roadmap</button>
+        <p>Enter card data in the planner first, or connect a sandbox test card. Your selected goal, budget, priority, and roadmap progress will be saved in your Supabase test account; card data is not saved there.</p>
+      </form>
+
+      <div id="onboarding-roadmap" hidden>
+        <h3>Your preview roadmap</h3>
+        <p id="onboarding-analysis"></p>
+        <p id="onboarding-progress" role="status"></p>
+        <div id="onboarding-actions"></div>
+        <p>This is a rule-based educational checklist, not an AI coach or score prediction. Review your own circumstances, prioritize essentials and required payments, and consult a qualified professional if needed.</p>
+        <div class="onboarding-actions">
+          <button id="onboarding-edit" type="button">Edit profile</button>
+          <button id="onboarding-delete" type="button">Delete saved profile</button>
+        </div>
+      </div>
+      <button id="onboarding-signout" type="button" hidden>Sign out</button>
     </section>
 
     <section class="dashboard" aria-label="Credit planner dashboard">
@@ -153,7 +258,7 @@
       </div>
     </section>
 
-    <section class="insights-section">
+    <section class="insights-section" id="insights" tabindex="-1">
       <div class="insights-header">
         <div>
           <p class="eyebrow">ACCOUNT INSIGHTS</p>
@@ -166,15 +271,15 @@
       </div>
     </section>
 
-    <section id="recovery-tools" class="recovery-section">
+    <section id="recovery-tools" class="recovery-section" tabindex="-1">
       <div class="insights-header">
         <div>
           <p class="eyebrow">YOUR RECOVERY TOOLKIT</p>
           <h2>Make your next move.</h2>
         </div>
-        <p>Manual entry only. Toolkit entries are not saved or sent.</p>
+        <p>Manual tools stay local. Optional connected reports use Plaid Sandbox.</p>
       </div>
-      <p class="tools-intro">These educational tools use only what you enter here. They cannot see your reports, predict scores or decisions, file disputes, or send reminders. Toolkit entries disappear when you leave or refresh.</p>
+      <p class="tools-intro">Manual tools use what you enter here; their entries disappear when you leave or refresh. Optional connected-card reports use Plaid test accounts only. No tool accesses credit reports, predicts scores or decisions, files disputes, or sends reminders.</p>
       <div class="print-action">
         <div>
           <h3>Take your action plan with you</h3>
@@ -193,6 +298,7 @@
           <li><a href="#tool-profile">I'm not sure where to start</a></li>
           <li><a href="#tool-optimizer">Decide how to pay down cards</a></li>
           <li><a href="#tool-timeline">Estimate a utilization timeline</a></li>
+          <li><a href="#tool-connected">Explore connected-card reports (sandbox)</a></li>
           <li><a href="#tool-bureau">Compare my credit reports</a></li>
           <li><a href="#tool-bureau">Review a possible report error</a></li>
           <li><a href="#tool-disputes">Track a dispute response</a></li>
@@ -208,6 +314,19 @@
         <h3 id="group-plan">Plan card payments</h3>
         <p>Explore how payments could affect your utilization.</p>
         <div class="tools-grid">
+        <details class="tool-card" id="tool-connected">
+          <summary><span>12</span> Connected Card Reports <small>Sandbox</small></summary>
+          <p>Optional test-only connection using Plaid Sandbox. Use only Plaid test accounts; real accounts cannot be connected. Connecting sends information to Plaid. Reports are generated when you open or refresh them—not delivered on a schedule.</p>
+          <p>Tokens stay in the local server's memory for at most eight hours. Disconnect before the session expires or the server stops to remove the sandbox connection from Plaid. Card-plan saving above does not save connected data.</p>
+          <div class="connection-actions">
+            <button type="button" id="plaid-connect">Connect a sandbox account</button>
+            <button type="button" id="plaid-refresh" hidden>Refresh reports</button>
+            <button type="button" id="plaid-disconnect" hidden>Disconnect sandbox account</button>
+          </div>
+          <p id="plaid-status" role="status" aria-live="polite">Start the local sandbox server to use this feature.</p>
+          <div id="plaid-reports" aria-live="polite"></div>
+        </details>
+
         <details class="tool-card" id="tool-timeline">
           <summary><span>01</span> Credit Recovery Timeline</summary>
           <p>Estimate how long it could take to reach the utilization target selected above, using each card's APR and minimum payment.</p>
@@ -432,7 +551,7 @@
       </section>
     </section>
 
-    <section class="education-note">
+    <section class="education-note" id="education" tabindex="-1">
       <div class="education-symbol">i</div>
       <div>
         <h3>Understanding your numbers</h3>
@@ -453,7 +572,7 @@
 
   <footer>
     <span class="footer-brand">REBUILD<span> / </span> Financial clarity</span>
-    <span>Calculations stay in your browser. Card-plan saving is optional; nothing is uploaded.</span>
+    <span>Manual calculations stay in your browser. Optional sandbox connections use Plaid.</span>
     <span>© 2026 REBUILD</span>
   </footer>
   <section id="printable-plan" class="printable-plan" aria-label="Printable action plan"></section>

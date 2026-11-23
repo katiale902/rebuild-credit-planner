@@ -25,7 +25,13 @@ async function setup(t, options = {}) {
     assert.ok(Object.hasOwn(replies, endpoint), `Unexpected Plaid endpoint ${endpoint}`);
     return { ok: true, json: async () => replies[endpoint] };
   };
-  const server = createServer({ clientId: options.noCredentials ? "" : "test-id", secret: options.noCredentials ? "" : "test-secret", plaidFetch });
+  const server = createServer({
+    clientId: options.noCredentials ? "" : "test-id",
+    secret: options.noCredentials ? "" : "test-secret",
+    supabaseUrl: options.supabaseUrl || "",
+    supabaseKey: options.supabaseKey || "",
+    plaidFetch
+  });
   await new Promise(resolve => server.listen(0, "127.0.0.1", resolve));
   t.after(() => new Promise(resolve => server.close(resolve)));
   const base = `http://127.0.0.1:${server.address().port}`;
@@ -94,4 +100,24 @@ test("transactions still being prepared are reported without a false empty repor
   const response = await app.call("/api/report", {});
   assert.equal(response.status, 502);
   assert.match((await response.json()).error, /has not finished preparing transactions/);
+});
+
+test("onboarding config exposes only a valid public project key", async t => {
+  const app = await setup(t, {
+    supabaseUrl: "https://example.supabase.co",
+    supabaseKey: "sb_publishable_test"
+  });
+  const response = await fetch(`${app.base}/api/onboarding-config`, { headers: { "X-Rebuild-Client": "sandbox" } });
+  assert.deepEqual(await response.json(), {
+    configured: true, url: "https://example.supabase.co", key: "sb_publishable_test"
+  });
+});
+
+test("secret keys and non-Supabase URLs are not exposed as onboarding config", async t => {
+  const app = await setup(t, { supabaseUrl: "https://example.supabase.co", supabaseKey: "sb_secret_test" });
+  const response = await fetch(`${app.base}/api/onboarding-config`, { headers: { "X-Rebuild-Client": "sandbox" } });
+  assert.deepEqual(await response.json(), { configured: false });
+  const other = await setup(t, { supabaseUrl: "https://example.com", supabaseKey: "sb_publishable_test" });
+  const otherResponse = await fetch(`${other.base}/api/onboarding-config`, { headers: { "X-Rebuild-Client": "sandbox" } });
+  assert.deepEqual(await otherResponse.json(), { configured: false });
 });

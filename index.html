@@ -18,6 +18,7 @@
   <script src="print-plan.js" defer></script>
   <script src="plaid-client.js" defer></script>
   <script src="navigation.js" defer></script>
+  <script src="onboarding.bundle.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to content</a>
@@ -69,7 +70,93 @@
           <span>↗ No credit pull</span>
           <span>✓ No account required</span>
         </div>
+        <p><a class="onboarding-start" href="#onboarding">Start onboarding preview ↗</a></p>
       </div>
+    </section>
+
+    <section class="onboarding-panel panel" id="onboarding" aria-labelledby="onboarding-heading">
+      <p class="eyebrow">ONBOARDING PREVIEW</p>
+      <h2 id="onboarding-heading">Build your recovery roadmap.</h2>
+      <p>This is a test-only preview, not a production service. Use test information only. Account setup requires email confirmation and an authenticator app. Manual tools below remain available without an account.</p>
+      <p class="onboarding-warning"><strong>Draft disclosures:</strong> Privacy and service terms are not yet approved. This preview does not collect legal acceptance and must not be used to onboard real consumers.</p>
+      <p id="onboarding-status" role="status" aria-live="polite">Checking onboarding configuration…</p>
+      <p id="onboarding-step" aria-live="polite"></p>
+
+      <form id="onboarding-auth" hidden>
+        <label>Email <input type="email" name="email" autocomplete="email" required></label>
+        <label>Password <input type="password" name="password" autocomplete="current-password" minlength="8" required></label>
+        <div class="onboarding-actions">
+          <button type="submit" name="action" value="signup">Create test account</button>
+          <button type="submit" name="action" value="signin">Sign in</button>
+        </div>
+        <p>Supabase Auth processes your email and password. Verify your email before signing in. Use a test account; additional identity verification is not implemented.</p>
+      </form>
+
+      <div id="onboarding-mfa" hidden>
+        <p id="onboarding-mfa-description"></p>
+        <button id="onboarding-mfa-enroll" type="button" hidden>Set up authenticator</button>
+        <div id="onboarding-mfa-setup" hidden>
+          <p>Scan this code with your authenticator app or enter the setup key. Keep it private.</p>
+          <img id="onboarding-mfa-qr" width="180" height="180" alt="Authenticator setup QR code">
+          <p>Setup key: <code id="onboarding-mfa-secret"></code></p>
+        </div>
+        <form id="onboarding-mfa-form" hidden>
+          <label>Authenticator code <input name="code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" required></label>
+          <button type="submit">Verify MFA</button>
+        </form>
+      </div>
+
+      <form id="onboarding-disclosure" hidden>
+        <p><strong>Draft privacy notice:</strong> Supabase Auth processes account credentials and stores your account email. Supabase also stores the goals, monthly budget, priorities, and roadmap progress you choose to save. Card balances and report details are not saved to your account by this preview. Plaid Sandbox receives test connection data only if you choose to connect it.</p>
+        <p><strong>Draft service notice:</strong> This educational preview provides no financial or legal advice, does not predict scores, does not import credit reports, and does not file disputes or send reminders. Real terms and retention policies require review before launch.</p>
+        <label class="check"><input type="checkbox" name="acknowledge" required> I understand these are draft notices for a test-only preview, not final privacy or service terms.</label>
+        <button type="submit">Continue to data choice</button>
+      </form>
+
+      <form id="onboarding-source" hidden>
+        <fieldset><legend>Choose a data source for this preview</legend>
+          <label class="check"><input type="radio" name="source" value="manual" required> Manually entered cards in the planner</label>
+          <label class="check"><input type="radio" name="source" value="sandbox" required> Plaid Sandbox test cards</label>
+        </fieldset>
+        <p>Credit-report upload and real account connections are not available. For sandbox, first connect a test account in <a href="#tool-connected">Connected Card Reports</a>.</p>
+        <button type="submit">Continue to profile</button>
+      </form>
+
+      <form id="onboarding-profile" hidden>
+        <label>Primary goal
+          <select name="goal" required>
+            <option value="utilization">Reduce card utilization</option>
+            <option value="payment-history">Build consistent payment habits</option>
+            <option value="report-accuracy">Review credit-report accuracy</option>
+            <option value="general">Build a stronger financial routine</option>
+          </select>
+        </label>
+        <label>Total monthly amount available for card payments ($)
+          <input name="budget" type="number" min="0" max="1000000000" step="0.01" required>
+        </label>
+        <label>First priority
+          <select name="priority" required>
+            <option value="minimums">Keep up with required payments</option>
+            <option value="balances">Review card balances</option>
+            <option value="reports">Review credit reports</option>
+          </select>
+        </label>
+        <button type="submit">Analyze and create roadmap</button>
+        <p>Enter card data in the planner first, or connect a sandbox test card. Your selected goal, budget, priority, and roadmap progress will be saved in your Supabase test account; card data is not saved there.</p>
+      </form>
+
+      <div id="onboarding-roadmap" hidden>
+        <h3>Your preview roadmap</h3>
+        <p id="onboarding-analysis"></p>
+        <p id="onboarding-progress" role="status"></p>
+        <div id="onboarding-actions"></div>
+        <p>This is a rule-based educational checklist, not an AI coach or score prediction. Review your own circumstances, prioritize essentials and required payments, and consult a qualified professional if needed.</p>
+        <div class="onboarding-actions">
+          <button id="onboarding-edit" type="button">Edit profile</button>
+          <button id="onboarding-delete" type="button">Delete saved profile</button>
+        </div>
+      </div>
+      <button id="onboarding-signout" type="button" hidden>Sign out</button>
     </section>
 
     <section class="dashboard" aria-label="Credit planner dashboard">

@@ -14,13 +14,30 @@ const STATIC = new Map([
   ["/index.html", ["index.html", "text/html; charset=utf-8"]],
   ...["style.css", "script.js", "payment-planning.js", "report-analysis.js",
     "recovery-tools.js", "report-review.js", "dispute-tracker.js",
-    "planner-storage.js", "print-plan.js", "plaid-client.js", "navigation.js"]
+    "planner-storage.js", "print-plan.js", "plaid-client.js", "navigation.js",
+    "onboarding.bundle.js"]
     .map(name => [`/${name}`, [name, name.endsWith(".css") ? "text/css; charset=utf-8" : "text/javascript; charset=utf-8"]])
 ]);
 
-function createServer({ clientId = "", secret = "", plaidFetch = fetch } = {}) {
+function publicSupabaseConfig(url, key) {
+  try {
+    const parsed = new URL(url);
+    if (parsed.protocol !== "https:" || !/^[a-z0-9-]+\.supabase\.co$/.test(parsed.hostname) ||
+        parsed.port || parsed.pathname !== "/" || parsed.search || parsed.hash) return null;
+    if (!/^sb_publishable_[A-Za-z0-9_-]+$/.test(key)) {
+      const parts = key.split(".");
+      if (parts.length !== 3 || JSON.parse(Buffer.from(parts[1], "base64url").toString()).role !== "anon") return null;
+    }
+    return { url: parsed.origin, key };
+  } catch {
+    return null;
+  }
+}
+
+function createServer({ clientId = "", secret = "", supabaseUrl = "", supabaseKey = "", plaidFetch = fetch } = {}) {
   const sessions = new Map();
   const configured = Boolean(clientId && secret);
+  const supabaseConfig = publicSupabaseConfig(supabaseUrl, supabaseKey);
 
   async function plaid(endpoint, payload) {
     let response;
@@ -89,7 +106,7 @@ function createServer({ clientId = "", secret = "", plaidFetch = fetch } = {}) {
         res.writeHead(200, {
           "Content-Type": file[1],
           "Cache-Control": "no-store",
-          "Content-Security-Policy": "default-src 'self'; script-src 'self' https://cdn.plaid.com; style-src 'self' 'unsafe-inline'; frame-src https://*.plaid.com; connect-src 'self' https://*.plaid.com; img-src 'self' data: https://*.plaid.com; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
+          "Content-Security-Policy": "default-src 'self'; script-src 'self' https://cdn.plaid.com; style-src 'self' 'unsafe-inline'; frame-src https://*.plaid.com; connect-src 'self' https://*.plaid.com https://*.supabase.co; img-src 'self' data: https://*.plaid.com; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
         });
         return res.end(content);
       } catch {
@@ -102,6 +119,10 @@ function createServer({ clientId = "", secret = "", plaidFetch = fetch } = {}) {
         (req.method === "POST" && (req.headers.origin !== `http://${req.headers.host}` ||
           !/^application\/json(?:\s*;|$)/i.test(req.headers["content-type"] || "")))) {
       return json(res, 403, { error: "Request must originate from this app." });
+    }
+
+    if (url.pathname === "/api/onboarding-config" && req.method === "GET") {
+      return json(res, 200, { configured: Boolean(supabaseConfig), ...supabaseConfig });
     }
 
     const now = Date.now();
@@ -198,7 +219,12 @@ function createServer({ clientId = "", secret = "", plaidFetch = fetch } = {}) {
 if (require.main === module) {
   const port = Number(process.env.PORT || 3000);
   if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error("PORT must be between 1 and 65535.");
-  const server = createServer({ clientId: process.env.PLAID_CLIENT_ID, secret: process.env.PLAID_SECRET });
+  const server = createServer({
+    clientId: process.env.PLAID_CLIENT_ID,
+    secret: process.env.PLAID_SECRET,
+    supabaseUrl: process.env.SUPABASE_URL,
+    supabaseKey: process.env.SUPABASE_PUBLISHABLE_KEY
+  });
   server.listen(port, "127.0.0.1", () => console.log(`REBUILD Sandbox running at http://127.0.0.1:${port}`));
 }
 

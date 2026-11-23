@@ -1,119 +1,288 @@
 
-// REBUILD — Credit Utilization Planner
-// Version 0.1
-//
-// Calculator functionality will be implemented next.
-//
-// Privacy principle:
-// All calculations will run locally in the user's browser.
-// No account or financial data transmission required.
-
-
 /*
- * REBUILD — Credit Utilization Planner
- * Version 0.1
+ * REBUILD — Multi-Card Credit Planner
+ * Version 0.2
  *
- * Privacy-first: calculations run entirely
- * in the user's browser.
+ * All calculations run locally in the browser.
+ * No financial information is transmitted or stored.
  */
 
-const balanceInput = document.getElementById("balance");
-const limitInput = document.getElementById("limit");
-const targetInput = document.getElementById("target");
-
+const cardList = document.getElementById("card-list");
+const addCardButton = document.getElementById("add-card");
 const calculateButton = document.getElementById("calculate");
-const errorMessage = document.getElementById("error");
+const targetInput = document.getElementById("target");
+const errorOutput = document.getElementById("error");
 
-const utilizationOutput = document.getElementById("utilization");
-const paymentOutput = document.getElementById("payment");
-const explanationOutput = document.getElementById("explanation");
-const progressFill = document.getElementById("progress-fill");
+const overallOutput =
+  document.getElementById("overall-utilization");
+const progressOutput =
+  document.getElementById("overall-progress");
+const balanceOutput =
+  document.getElementById("total-balance");
+const limitOutput =
+  document.getElementById("total-limit");
+const paymentOutput =
+  document.getElementById("payment-needed");
+const explanationOutput =
+  document.getElementById("explanation");
+const breakdownOutput =
+  document.getElementById("card-breakdown");
+const cardCountOutput =
+  document.getElementById("card-count");
 
-const formatMoney = (amount) =>
-  amount.toLocaleString("en-US", {
+let nextCardId = 1;
+
+const formatMoney = (value) =>
+  value.toLocaleString("en-US", {
     style: "currency",
     currency: "USD",
   });
 
-function calculateUtilization() {
-  const balanceText = balanceInput.value.trim();
-  const limitText = limitInput.value.trim();
+function createField(labelText, className, placeholder, min) {
+  const field = document.createElement("div");
+  field.className = "field";
 
-  const balance = Number(balanceText);
-  const creditLimit = Number(limitText);
-  const target = Number(targetInput.value);
+  const label = document.createElement("label");
+  const input = document.createElement("input");
 
-  // Validate the user's inputs.
-  if (
-    balanceText === "" ||
-    limitText === "" ||
-    !Number.isFinite(balance) ||
-    !Number.isFinite(creditLimit) ||
-    balance < 0 ||
-    creditLimit <= 0 ||
-    !Number.isFinite(target)
-  ) {
-    showError("Enter a valid balance and credit limit.");
-    return;
-  }
+  const inputId = `field-${nextCardId}-${className}`;
 
-  clearError();
+  label.htmlFor = inputId;
+  label.textContent = labelText;
 
-  // Credit utilization as a percentage.
-  const utilization = (balance / creditLimit) * 100;
+  input.id = inputId;
+  input.className = className;
+  input.type = "number";
+  input.min = String(min);
+  input.step = "0.01";
+  input.placeholder = placeholder;
 
-  // Maximum balance allowed at the selected target.
-  const targetBalance = creditLimit * (target / 100);
+  field.append(label, input);
+  return field;
+}
 
-  // Additional payment needed to reach the target.
-  const paymentNeeded = Math.max(
-    0,
-    Math.ceil((balance - targetBalance) * 100 - 0.000001) / 100
+function addCard() {
+  const cardId = nextCardId++;
+
+  const entry = document.createElement("div");
+  entry.className = "card-entry";
+  entry.dataset.cardId = String(cardId);
+
+  const header = document.createElement("div");
+  header.className = "card-entry-header";
+
+  const title = document.createElement("h3");
+  title.textContent = `Card ${cardId}`;
+
+  const removeButton = document.createElement("button");
+  removeButton.type = "button";
+  removeButton.className = "remove-button";
+  removeButton.textContent = "Remove";
+  removeButton.setAttribute(
+    "aria-label",
+    `Remove card ${cardId}`
   );
 
-  // Update the results.
-  utilizationOutput.textContent = `${utilization.toFixed(1)}%`;
-  paymentOutput.textContent = formatMoney(paymentNeeded);
+  removeButton.addEventListener("click", () => {
+    entry.remove();
+    updateCardCount();
+    clearResults();
+  });
 
-  // The visual bar stops at 100%, even if utilization exceeds it.
-  progressFill.style.width = `${Math.min(utilization, 100)}%`;
+  header.append(title, removeButton);
 
-  if (paymentNeeded === 0) {
+  const nameField = document.createElement("div");
+  nameField.className = "field";
+
+  const nameLabel = document.createElement("label");
+  nameLabel.htmlFor = `card-name-${cardId}`;
+  nameLabel.textContent = "Card nickname";
+
+  const nameInput = document.createElement("input");
+  nameInput.id = `card-name-${cardId}`;
+  nameInput.className = "card-name";
+  nameInput.type = "text";
+  nameInput.maxLength = 40;
+  nameInput.placeholder = "e.g. Everyday card";
+
+  nameField.append(nameLabel, nameInput);
+
+  const numbers = document.createElement("div");
+  numbers.className = "field-grid";
+
+  numbers.append(
+    createField("Current balance ($)", "card-balance", "4200", 0),
+    createField("Credit limit ($)", "card-limit", "5000", 0.01)
+  );
+
+  entry.append(header, nameField, numbers);
+  cardList.append(entry);
+
+  updateCardCount();
+  clearResults();
+}
+
+function updateCardCount() {
+  const count = cardList.querySelectorAll(".card-entry").length;
+  cardCountOutput.textContent =
+    `${count} ${count === 1 ? "card" : "cards"}`;
+}
+
+function clearResults() {
+  overallOutput.textContent = "—";
+  progressOutput.style.width = "0%";
+  balanceOutput.textContent = "—";
+  limitOutput.textContent = "—";
+  paymentOutput.textContent = "—";
+  explanationOutput.textContent =
+    "Enter your card details and calculate your plan.";
+  breakdownOutput.replaceChildren();
+  errorOutput.textContent = "";
+}
+
+function readCards() {
+  const entries = [
+    ...cardList.querySelectorAll(".card-entry")
+  ];
+
+  if (entries.length === 0) {
+    throw new Error("Add at least one credit card.");
+  }
+
+  return entries.map((entry, index) => {
+    const nameInput = entry.querySelector(".card-name");
+    const balanceInput = entry.querySelector(".card-balance");
+    const limitInput = entry.querySelector(".card-limit");
+
+    const balanceText = balanceInput.value.trim();
+    const limitText = limitInput.value.trim();
+
+    const balance = Number(balanceText);
+    const limit = Number(limitText);
+
+    if (
+      balanceText === "" ||
+      limitText === "" ||
+      !Number.isFinite(balance) ||
+      !Number.isFinite(limit) ||
+      balance < 0 ||
+      limit <= 0
+    ) {
+      throw new Error(
+        `Check the balance and credit limit for card ${index + 1}.`
+      );
+    }
+
+    return {
+      name: nameInput.value.trim() || `Card ${index + 1}`,
+      balance,
+      limit,
+      utilization: (balance / limit) * 100
+    };
+  });
+}
+
+function createBreakdownCard(card) {
+  const element = document.createElement("article");
+  element.className = "breakdown-card";
+
+  const title = document.createElement("h3");
+  title.textContent = card.name;
+
+  const value = document.createElement("p");
+  value.className = "breakdown-value";
+  value.textContent = `${card.utilization.toFixed(1)}%`;
+
+  const bar = document.createElement("div");
+  bar.className = "mini-progress";
+  bar.setAttribute("aria-hidden", "true");
+
+  const fill = document.createElement("div");
+  fill.className = "mini-progress-fill";
+  fill.style.width = `${Math.min(card.utilization, 100)}%`;
+  bar.append(fill);
+
+  const detail = document.createElement("p");
+  detail.className = "breakdown-detail";
+  detail.textContent =
+    `${formatMoney(card.balance)} balance / ` +
+    `${formatMoney(card.limit)} limit`;
+
+  element.append(title, value, bar, detail);
+  return element;
+}
+
+function calculatePlan() {
+  try {
+    const cards = readCards();
+    const target = Number(targetInput.value);
+
+    const totalBalance = cards.reduce(
+      (sum, card) => sum + card.balance, 0
+    );
+
+    const totalLimit = cards.reduce(
+      (sum, card) => sum + card.limit, 0
+    );
+
+    const utilization =
+      (totalBalance / totalLimit) * 100;
+
+    const targetBalance = totalLimit * (target / 100);
+
+    const paymentNeeded = Math.max(
+      0,
+      Math.ceil(
+        (totalBalance - targetBalance) * 100 - 0.000001
+      ) / 100
+    );
+
+    overallOutput.textContent =
+      `${utilization.toFixed(1)}%`;
+
+    progressOutput.style.width =
+      `${Math.min(utilization, 100)}%`;
+
+    balanceOutput.textContent =
+      formatMoney(totalBalance);
+
+    limitOutput.textContent =
+      formatMoney(totalLimit);
+
+    paymentOutput.textContent =
+      formatMoney(paymentNeeded);
+
     explanationOutput.textContent =
-      `You're already at or below ${target}% utilization. ` +
-      `No additional payment is needed to reach this target.`;
-  } else {
-    explanationOutput.textContent =
-      `Pay ${formatMoney(paymentNeeded)} to reach ${target}% ` +
-      `utilization, assuming no new purchases, interest, fees, ` +
-      `or changes to your credit limit.`;
+      paymentNeeded > 0
+        ? `Reducing your combined balances by ` +
+          `${formatMoney(paymentNeeded)} would bring ` +
+          `overall utilization to ${target}% or lower, ` +
+          `assuming no other changes.`
+        : `Your combined utilization is already at ` +
+          `or below ${target}%.`;
+
+    breakdownOutput.replaceChildren(
+      ...cards.map(createBreakdownCard)
+    );
+
+    errorOutput.textContent = "";
+  } catch (error) {
+    clearResults();
+    errorOutput.textContent = error.message;
   }
 }
 
-function showError(message) {
-  errorMessage.textContent = message;
+addCardButton.addEventListener("click", addCard);
+calculateButton.addEventListener("click", calculatePlan);
 
-  // Clear old results so invalid inputs cannot leave
-  // misleading calculations on the screen.
-  utilizationOutput.textContent = "—";
-  paymentOutput.textContent = "—";
-  explanationOutput.textContent =
-    "Correct your numbers to see your results.";
-  progressFill.style.width = "0%";
-}
+targetInput.addEventListener("change", () => {
+  if (overallOutput.textContent !== "—") {
+    calculatePlan();
+  }
+});
 
-function clearError() {
-  errorMessage.textContent = "";
-}
+// Avoid displaying results calculated from old inputs.
+cardList.addEventListener("input", clearResults);
 
-// Run the calculator when the user clicks the button.
-calculateButton.addEventListener(
-  "click",
-  calculateUtilization
-);
-
-// Also update when the target changes.
-targetInput.addEventListener(
-  "change",
-  calculateUtilization
-);
+// Start with one empty card.
+addCard();

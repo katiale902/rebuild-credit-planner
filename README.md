@@ -175,15 +175,20 @@ consumer information.
 ## Running the preview
 
 Manual tools can be used by opening `index.html` directly. For the optional
-onboarding or Plaid Sandbox previews, use Node.js 20.3 or later and run:
+onboarding or Plaid Sandbox previews, use Python 3.10 or later:
 
 ```sh
-npm ci
-npm run build:onboarding
-node plaid-server.js
+python3 -m venv .venv
+. .venv/bin/activate
+python -m pip install -r requirements.txt
+python -m uvicorn backend:app --host 127.0.0.1 --port 3000
 ```
 
 Open `http://127.0.0.1:3000`. Manual tools do not require either provider.
+The preview uses in-memory sessions and must run as a single local process;
+do not expose it to the internet. To rebuild the bundled onboarding script
+after editing its source, use Node.js 20.3 or later and run `npm ci` followed
+by `npm run build:onboarding`.
 
 ### Supabase onboarding test setup
 
@@ -232,20 +237,22 @@ This is the planned architecture, not the current MVP implementation:
 | Hosting | Vercel and a cloud backend |
 | Payments | Stripe, after compliance review |
 
-The onboarding preview uses Supabase Auth and a test PostgreSQL profile schema,
-but has not been verified against a configured project. The Next.js frontend,
-FastAPI backend, AI integration, document storage and extraction, cloud
-deployment, and payments are not implemented. Secure document handling and
-the production security requirements above must be addressed before using
-real consumer data.
+The current local preview uses FastAPI for its Sandbox and onboarding
+configuration endpoints. The onboarding preview uses Supabase Auth and a test
+PostgreSQL profile schema, but has not been verified against a configured
+project. The Next.js frontend, production backend, AI integration, document
+storage and extraction, cloud deployment, and payments are not implemented.
+Secure document handling and the production security requirements above must
+be addressed before using real consumer data.
 
 ## Development
 
-The current MVP uses HTML, CSS, JavaScript, an optional local Node.js server, the
+The current MVP uses HTML, CSS, JavaScript, an optional local FastAPI server, the
 Supabase JavaScript SDK for onboarding, and a Plaid Sandbox integration.
 
 ```sh
 npm test
+python -m unittest discover -s tests -p 'test_*.py'
 ```
 
 ## Disclaimer

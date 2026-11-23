@@ -14,7 +14,7 @@ const STATIC = new Map([
   ["/index.html", ["index.html", "text/html; charset=utf-8"]],
   ...["style.css", "script.js", "payment-planning.js", "report-analysis.js",
     "recovery-tools.js", "report-review.js", "dispute-tracker.js",
-    "planner-storage.js", "print-plan.js", "plaid-client.js"]
+    "planner-storage.js", "print-plan.js", "plaid-client.js", "navigation.js"]
     .map(name => [`/${name}`, [name, name.endsWith(".css") ? "text/css; charset=utf-8" : "text/javascript; charset=utf-8"]])
 ]);
 

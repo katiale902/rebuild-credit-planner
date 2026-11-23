@@ -7,6 +7,13 @@ A privacy-first credit rebuilding tool.
 
 ## MVP preview
 
+The dashboard uses a compact sidebar on desktop and a bottom navigation bar
+on mobile:
+
+![Desktop dashboard with sidebar navigation and an example credit snapshot](assets/mvp-navigation.png)
+
+<img src="assets/mvp-mobile.png" alt="Mobile dashboard with bottom navigation" width="320">
+
 The planner calculates utilization and a payment target for multiple cards:
 
 ![Credit utilization planner showing two example cards, 36% utilization, and a $300 payment target](assets/mvp-planner.png)
@@ -18,7 +25,8 @@ Choose a goal to open a suggested tool, or browse tools grouped by purpose:
 ![Recovery toolkit with goal links and tools grouped by purpose, including connected-card sandbox reports](assets/mvp-toolkit.png)
 
 The screenshots use fictional example data. To try the MVP, open `index.html`
-in a browser.
+in a browser. Use the sidebar on desktop or the bottom navigation on smaller
+screens to move between the planner, insights, toolkit, and learning resources.
 
 ## Mission
 

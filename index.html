@@ -9,7 +9,13 @@
   <title>REBUILD — Credit Recovery Planner</title>
   <link rel="stylesheet" href="style.css">
   <script src="script.js" defer></script>
+  <script src="payment-planning.js" defer></script>
+  <script src="report-analysis.js" defer></script>
   <script src="recovery-tools.js" defer></script>
+  <script src="report-review.js" defer></script>
+  <script src="dispute-tracker.js" defer></script>
+  <script src="planner-storage.js" defer></script>
+  <script src="print-plan.js" defer></script>
 </head>
 <body>
   <header class="site-header">
@@ -55,6 +61,8 @@
           <h2>Your credit cards</h2>
           <p class="subtext">
             Add open revolving cards to understand your combined utilization.
+            APR and minimum payment are optional for the snapshot, but required
+            for the payment tools below.
           </p>
         </div>
 
@@ -80,6 +88,15 @@
           Calculate my plan <span aria-hidden="true">↗</span>
         </button>
         <p id="error" class="error" role="alert"></p>
+        <div class="save-plan">
+          <label class="save-option">
+            <input id="save-plan" type="checkbox" aria-describedby="save-plan-description">
+            Save my card plan on this device
+          </label>
+          <p id="save-plan-description">Optional. Card names, balances, limits, APRs, minimums and target are stored in this browser without encryption. Anyone using this browser may be able to read them. Toolkit entries are not saved.</p>
+          <button id="delete-plan" type="button">Delete saved card plan</button>
+          <p id="save-status" role="status" aria-live="polite"></p>
+        </div>
       </div>
 
       <div class="panel results-panel">
@@ -88,7 +105,7 @@
           <span class="snapshot-label">Live calculation</span>
         </div>
 
-        <div class="utilization-section">
+        <div class="utilization-section" aria-live="polite">
           <div class="utilization-copy">
             <p id="overall-utilization" class="hero-number">—</p>
             <p class="metric-caption">Overall utilization</p>
@@ -155,15 +172,47 @@
           <p class="eyebrow">YOUR RECOVERY TOOLKIT</p>
           <h2>Make your next move.</h2>
         </div>
-        <p>Manual entry only. Nothing is saved or sent.</p>
+        <p>Manual entry only. Toolkit entries are not saved or sent.</p>
       </div>
-      <p class="tools-intro">These educational tools use only what you enter here. They cannot see your reports, predict scores or decisions, file disputes, or send reminders. Information disappears when you leave or refresh.</p>
-      <div class="tools-grid">
-        <details class="tool-card">
+      <p class="tools-intro">These educational tools use only what you enter here. They cannot see your reports, predict scores or decisions, file disputes, or send reminders. Toolkit entries disappear when you leave or refresh.</p>
+      <div class="print-action">
+        <div>
+          <h3>Take your action plan with you</h3>
+          <p>Print the current calculated snapshot and any generated toolkit results. These may contain sensitive details; check your printer and keep the pages secure.</p>
+        </div>
+        <button id="print-plan" type="button">Print action plan</button>
+        <p id="print-status" role="status"></p>
+      </div>
+      <nav class="goal-finder" aria-labelledby="goal-finder-heading">
+        <div>
+          <p class="eyebrow">START HERE</p>
+          <h3 id="goal-finder-heading">What would you like to do?</h3>
+          <p>Choose the question closest to your goal, or browse all tools below.</p>
+        </div>
+        <ul class="goal-links">
+          <li><a href="#tool-profile">I'm not sure where to start</a></li>
+          <li><a href="#tool-optimizer">Decide how to pay down cards</a></li>
+          <li><a href="#tool-timeline">Estimate a utilization timeline</a></li>
+          <li><a href="#tool-bureau">Compare my credit reports</a></li>
+          <li><a href="#tool-bureau">Review a possible report error</a></li>
+          <li><a href="#tool-disputes">Track a dispute response</a></li>
+          <li><a href="#tool-negative">Understand a negative item</a></li>
+          <li><a href="#tool-collection">Review a collection</a></li>
+          <li><a href="#tool-identity">Respond to suspected identity theft</a></li>
+          <li><a href="#tool-goodwill">Ask about an accurate late payment</a></li>
+          <li><a href="#tool-readiness">Prepare for a credit application</a></li>
+          <li><a href="#tool-guardian">Build habits to protect my credit</a></li>
+        </ul>
+      </nav>
+      <section class="tool-group" aria-labelledby="group-plan">
+        <h3 id="group-plan">Plan card payments</h3>
+        <p>Explore how payments could affect your utilization.</p>
+        <div class="tools-grid">
+        <details class="tool-card" id="tool-timeline">
           <summary><span>01</span> Credit Recovery Timeline</summary>
-          <p>Estimate how long it could take to reach the utilization target selected above.</p>
+          <p>Estimate how long it could take to reach the utilization target selected above, using each card's APR and minimum payment.</p>
           <form id="timeline-form">
-            <label>Amount available each month for reducing balances ($)
+            <label>Total monthly card-payment budget, including minimums ($)
               <input name="monthly" type="number" min="0.01" step="0.01" required>
             </label>
             <button type="submit">Build timeline</button>
@@ -171,7 +220,44 @@
           </form>
         </details>
 
-        <details class="tool-card">
+        <details class="tool-card" id="tool-optimizer">
+          <summary><span>07</span> Credit Utilization Optimizer</summary>
+          <p>Explore a monthly payment allocation using the APR and minimum payment for each card above.</p>
+          <form id="optimizer-form">
+            <label>Total monthly card-payment budget, including minimums ($)
+              <input name="budget" type="number" min="0.01" step="0.01" required>
+            </label>
+            <button type="submit">Explore allocation</button>
+            <div class="tool-result" aria-live="polite"></div>
+          </form>
+        </details>
+
+        </div>
+      </section>
+
+      <section class="tool-group" aria-labelledby="group-understand">
+        <h3 id="group-understand">Understand your credit reports</h3>
+        <p>Review your profile and compare reported information.</p>
+        <div class="tools-grid">
+        <details class="tool-card" id="tool-profile">
+          <summary><span>09</span> Credit Profile Strength Analyzer</summary>
+          <p>Identify areas to review beyond a score. Choose “unsure” if you do not know.</p>
+          <form id="profile-form">
+            <label>Any past-due accounts?
+              <select name="pastDue"><option value="unsure">Unsure</option><option value="yes">Yes</option><option value="no">No</option></select>
+            </label>
+            <label>Have you reviewed your reports for inaccuracies?
+              <select name="reviewed"><option value="unsure">Unsure</option><option value="yes">Yes</option><option value="no">No</option></select>
+            </label>
+            <label>Are recent applications or inquiries a concern?
+              <select name="inquiries"><option value="unsure">Unsure</option><option value="yes">Yes</option><option value="no">No</option></select>
+            </label>
+            <button type="submit">Analyze profile</button>
+            <div class="tool-result" aria-live="polite"></div>
+          </form>
+        </details>
+
+        <details class="tool-card" id="tool-negative">
           <summary><span>02</span> Negative Account Intelligence</summary>
           <p>Review one reported item at a time; compare it with your actual reports.</p>
           <form id="negative-form">
@@ -192,26 +278,56 @@
           </form>
         </details>
 
-        <details class="tool-card">
-          <summary><span>03</span> Credit Bureau Synchronization</summary>
-          <p>Compare the same account across reports obtained on similar dates. Leave unknown fields blank; enter “not listed” for an absent account.</p>
+        <details class="tool-card" id="tool-bureau">
+          <summary><span>03</span> Report Accuracy Review</summary>
+          <p>Manually compare the same account across reports. Differences are prompts to review, not proof of an error. Never enter full account numbers or Social Security numbers.</p>
           <form id="bureau-form">
             <label>Account nickname <input name="account" maxlength="80" required></label>
-            <label>Equifax status <input name="equifax" maxlength="100"></label>
-            <label>Equifax balance ($) <input name="equifaxBalance" type="number" min="0" max="1000000000" step="0.01"></label>
-            <label>Equifax last reported date <input name="equifaxDate" type="date"></label>
-            <label>Experian status <input name="experian" maxlength="100"></label>
-            <label>Experian balance ($) <input name="experianBalance" type="number" min="0" max="1000000000" step="0.01"></label>
-            <label>Experian last reported date <input name="experianDate" type="date"></label>
-            <label>TransUnion status <input name="transunion" maxlength="100"></label>
-            <label>TransUnion balance ($) <input name="transunionBalance" type="number" min="0" max="1000000000" step="0.01"></label>
-            <label>TransUnion last reported date <input name="transunionDate" type="date"></label>
-            <button type="submit">Compare reports</button>
+            <label>Item type
+              <select name="itemType"><option value="other">Other account</option><option value="collection">Collection</option><option value="late">Late payment</option></select>
+            </label>
+            <label>Original creditor nickname (for collection comparison) <input name="originalCreditor" maxlength="80"></label>
+            <label>Collection agency nickname, if applicable <input name="collector" maxlength="80"></label>
+            <fieldset><legend>Equifax report</legend>
+              <label>Status <input name="equifax" maxlength="100"></label>
+              <label>Balance ($) <input name="equifaxBalance" type="number" min="0" max="1000000000" step="0.01"></label>
+              <label>Credit limit ($) <input name="equifaxLimit" type="number" min="0" max="1000000000" step="0.01"></label>
+              <label>Payment history summary <input name="equifaxHistory" maxlength="100" placeholder="For example, current or 30 days late"></label>
+              <label>Account opened <input name="equifaxOpened" type="date"></label>
+              <label>Date of first delinquency (if shown) <input name="equifaxDelinquency" type="date"></label>
+              <label>Last reported date <input name="equifaxDate" type="date"></label>
+            </fieldset>
+            <fieldset><legend>Experian report</legend>
+              <label>Status <input name="experian" maxlength="100"></label>
+              <label>Balance ($) <input name="experianBalance" type="number" min="0" max="1000000000" step="0.01"></label>
+              <label>Credit limit ($) <input name="experianLimit" type="number" min="0" max="1000000000" step="0.01"></label>
+              <label>Payment history summary <input name="experianHistory" maxlength="100" placeholder="For example, current or 30 days late"></label>
+              <label>Account opened <input name="experianOpened" type="date"></label>
+              <label>Date of first delinquency (if shown) <input name="experianDelinquency" type="date"></label>
+              <label>Last reported date <input name="experianDate" type="date"></label>
+            </fieldset>
+            <fieldset><legend>TransUnion report</legend>
+              <label>Status <input name="transunion" maxlength="100"></label>
+              <label>Balance ($) <input name="transunionBalance" type="number" min="0" max="1000000000" step="0.01"></label>
+              <label>Credit limit ($) <input name="transunionLimit" type="number" min="0" max="1000000000" step="0.01"></label>
+              <label>Payment history summary <input name="transunionHistory" maxlength="100" placeholder="For example, current or 30 days late"></label>
+              <label>Account opened <input name="transunionOpened" type="date"></label>
+              <label>Date of first delinquency (if shown) <input name="transunionDelinquency" type="date"></label>
+              <label>Last reported date <input name="transunionDate" type="date"></label>
+            </fieldset>
+            <button type="submit">Review report entries</button>
             <div class="tool-result" aria-live="polite"></div>
           </form>
         </details>
 
-        <details class="tool-card">
+        </div>
+      </section>
+
+      <section class="tool-group" aria-labelledby="group-resolve">
+        <h3 id="group-resolve">Address a specific issue</h3>
+        <p>Explore options for collections, fraud, or a late payment.</p>
+        <div class="tools-grid">
+        <details class="tool-card" id="tool-collection">
           <summary><span>04</span> Collection Resolution Center</summary>
           <p>Organize your options before contacting a collector or making an offer.</p>
           <form id="collection-form">
@@ -225,22 +341,7 @@
           </form>
         </details>
 
-        <details class="tool-card">
-          <summary><span>05</span> Credit Application Readiness</summary>
-          <p>Consider your preparation, not your likelihood of approval.</p>
-          <form id="readiness-form">
-            <fieldset><legend>What have you done?</legend>
-              <label class="check"><input type="checkbox" name="reports"> Reviewed my reports for errors</label>
-              <label class="check"><input type="checkbox" name="payments"> Checked that required payments fit my budget</label>
-              <label class="check"><input type="checkbox" name="terms"> Compared the product's rates, fees and requirements</label>
-              <label class="check"><input type="checkbox" name="inquiries"> Considered whether an application may create a hard inquiry</label>
-            </fieldset>
-            <button type="submit">Review preparation</button>
-            <div class="tool-result" aria-live="polite"></div>
-          </form>
-        </details>
-
-        <details class="tool-card">
+        <details class="tool-card" id="tool-identity">
           <summary><span>06</span> Identity Theft Recovery Center</summary>
           <p>Track next steps for an account you believe is fraudulent. Never enter Social Security numbers or full account numbers here.</p>
           <form id="identity-form">
@@ -256,19 +357,7 @@
           <p><a href="https://www.identitytheft.gov/" target="_blank" rel="noopener noreferrer">FTC IdentityTheft.gov ↗</a></p>
         </details>
 
-        <details class="tool-card">
-          <summary><span>07</span> Credit Utilization Optimizer</summary>
-          <p>Explore a payment allocation using the cards above. Pay required minimums first.</p>
-          <form id="optimizer-form">
-            <label>Amount to allocate to card balances ($)
-              <input name="budget" type="number" min="0.01" step="0.01" required>
-            </label>
-            <button type="submit">Explore allocation</button>
-            <div class="tool-result" aria-live="polite"></div>
-          </form>
-        </details>
-
-        <details class="tool-card">
+        <details class="tool-card" id="tool-goodwill">
           <summary><span>08</span> Goodwill Letter Assistant</summary>
           <p>Draft a request for an accurate late payment. Only include facts you know are true; a creditor does not have to change accurate reporting.</p>
           <form id="goodwill-form">
@@ -281,25 +370,50 @@
           </form>
         </details>
 
-        <details class="tool-card">
-          <summary><span>09</span> Credit Profile Strength Analyzer</summary>
-          <p>Identify areas to review beyond a score. Choose “unsure” if you do not know.</p>
-          <form id="profile-form">
-            <label>Any past-due accounts?
-              <select name="pastDue"><option value="unsure">Unsure</option><option value="yes">Yes</option><option value="no">No</option></select>
+        <details class="tool-card" id="tool-disputes">
+          <summary><span>11</span> Dispute &amp; Response Tracker</summary>
+          <p>Keep a temporary log of dates and responses you enter. Due dates are your own entries—not legal deadline calculations. No alerts are sent; entries disappear when you leave or refresh. Do not enter full account numbers or Social Security numbers, and do not upload documents.</p>
+          <form id="dispute-form">
+            <label>Account or item nickname <input name="account" maxlength="80" required></label>
+            <label>Bureau or company contacted <input name="recipient" maxlength="80" required></label>
+            <label>Date sent <input name="sent" type="date" required></label>
+            <label>Response due date (from your own records) <input name="due" type="date"></label>
+            <label>Current status
+              <select name="status"><option>Sent</option><option>Acknowledged</option><option>Awaiting response</option><option>Response received</option><option>Follow-up needed</option></select>
             </label>
-            <label>Have you reviewed your reports for inaccuracies?
-              <select name="reviewed"><option value="unsure">Unsure</option><option value="yes">Yes</option><option value="no">No</option></select>
+            <label>Response outcome
+              <select name="outcome"><option value="pending">Not received</option><option value="corrected">Corrected</option><option value="deleted">Deleted</option><option value="updated">Updated</option><option value="verified">Verified as reported</option><option value="other">Other</option></select>
             </label>
-            <label>Are recent applications or inquiries a concern?
-              <select name="inquiries"><option value="unsure">Unsure</option><option value="yes">Yes</option><option value="no">No</option></select>
-            </label>
-            <button type="submit">Analyze profile</button>
+            <label>Evidence checklist (descriptions only; do not upload documents) <textarea name="evidence" maxlength="500" placeholder="For example, report dated May 2026; copy of billing statement"></textarea></label>
+            <button type="submit">Add tracker entry</button>
+            <div class="tool-result" aria-live="polite"></div>
+            <div id="dispute-entries" aria-live="polite"></div>
+          </form>
+        </details>
+
+        </div>
+      </section>
+
+      <section class="tool-group" aria-labelledby="group-maintain">
+        <h3 id="group-maintain">Prepare and maintain</h3>
+        <p>Plan for an application and build healthy habits.</p>
+        <div class="tools-grid">
+        <details class="tool-card" id="tool-readiness">
+          <summary><span>05</span> Credit Application Readiness</summary>
+          <p>Consider your preparation, not your likelihood of approval.</p>
+          <form id="readiness-form">
+            <fieldset><legend>What have you done?</legend>
+              <label class="check"><input type="checkbox" name="reports"> Reviewed my reports for errors</label>
+              <label class="check"><input type="checkbox" name="payments"> Checked that required payments fit my budget</label>
+              <label class="check"><input type="checkbox" name="terms"> Compared the product's rates, fees and requirements</label>
+              <label class="check"><input type="checkbox" name="inquiries"> Considered whether an application may create a hard inquiry</label>
+            </fieldset>
+            <button type="submit">Review preparation</button>
             <div class="tool-result" aria-live="polite"></div>
           </form>
         </details>
 
-        <details class="tool-card">
+        <details class="tool-card" id="tool-guardian">
           <summary><span>10</span> Credit Maintenance Guardian</summary>
           <p>Create a practical checklist. This tool does not save tasks or send notifications.</p>
           <form id="guardian-form">
@@ -313,7 +427,9 @@
             <div class="tool-result" aria-live="polite"></div>
           </form>
         </details>
-      </div>
+
+        </div>
+      </section>
     </section>
 
     <section class="education-note">
@@ -337,8 +453,9 @@
 
   <footer>
     <span class="footer-brand">REBUILD<span> / </span> Financial clarity</span>
-    <span>Calculations stay in your browser. Nothing is saved or uploaded.</span>
+    <span>Calculations stay in your browser. Card-plan saving is optional; nothing is uploaded.</span>
     <span>© 2026 REBUILD</span>
   </footer>
+  <section id="printable-plan" class="printable-plan" aria-label="Printable action plan"></section>
 </body>
 </html>

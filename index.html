@@ -4,149 +4,173 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description"
-        content="A privacy-first credit utilization planner.">
+  <meta name="theme-color" content="#f8f9fb">
+  <meta name="description" content="REBUILD is a private, simple credit utilization planning tool.">
   <title>REBUILD — Credit Recovery Planner</title>
   <link rel="stylesheet" href="style.css">
   <script src="script.js" defer></script>
 </head>
 <body>
   <header class="site-header">
-    <a href="index.html" class="logo">REBUILD<span>.</span></a>
-    <span class="header-label">Credit clarity</span>
+    <div class="header-inner">
+      <a class="brand" href="index.html" aria-label="REBUILD home">
+        REBUILD<span class="brand-mark"></span>
+      </a>
+      <nav aria-label="Main navigation">
+        <span class="nav-active">Planner</span>
+        <span class="nav-future">Roadmap <small>Soon</small></span>
+        <span class="nav-future">Learn <small>Soon</small></span>
+      </nav>
+    </div>
   </header>
 
   <main>
     <section class="hero">
-      <p class="eyebrow">01 / Understand your credit</p>
-      <h1>Your credit history isn't your future.</h1>
-      <p class="intro">
-        See how your credit card balances affect utilization.
-        Explore payment targets and make your next move
-        with more clarity.
-      </p>
-      <div class="privacy-note">
-        No account. No credit pull. No data uploaded.
+      <div class="hero-art" aria-hidden="true">
+        <div class="orb orb-one"></div>
+        <div class="orb orb-two"></div>
+      </div>
+
+      <div class="hero-content">
+        <p class="eyebrow">CREDIT RECOVERY PLANNER</p>
+        <h1>A clearer path to<br>stronger credit<span>.</span></h1>
+        <p class="hero-description">
+          Understand your utilization, explore payment targets,
+          and take focused steps toward your goals.
+        </p>
+
+        <div class="trust-row">
+          <span>◇ Private by design</span>
+          <span>↗ No credit pull</span>
+          <span>✓ No account required</span>
+        </div>
       </div>
     </section>
 
-    <section class="workspace" aria-labelledby="planner-title">
-      <div class="panel">
-        <div class="section-heading">
-          <div>
-            <p class="eyebrow">Your accounts</p>
-            <h2 id="planner-title">Credit card planner</h2>
+    <section class="dashboard" aria-label="Credit planner dashboard">
+      <div class="panel accounts-panel">
+        <div class="panel-heading">
+          <p class="eyebrow">YOUR ACCOUNTS</p>
+          <h2>Your credit cards</h2>
+          <p class="subtext">
+            Add open revolving cards to understand your combined utilization.
+          </p>
+        </div>
+
+        <div id="card-list" class="card-list"></div>
+
+        <button id="add-card" class="add-button" type="button">
+          <span aria-hidden="true">＋</span> Add another card
+        </button>
+
+        <div class="target-section">
+          <p class="field-label">Utilization target</p>
+          <div class="target-options" role="group" aria-label="Utilization target">
+            <button type="button" class="target-button selected"
+                    data-target="30" aria-pressed="true">30%</button>
+            <button type="button" class="target-button"
+                    data-target="10" aria-pressed="false">10%</button>
+            <button type="button" class="target-button"
+                    data-target="5" aria-pressed="false">5%</button>
           </div>
-          <span id="card-count" class="count">1 card</span>
         </div>
 
-        <p class="helper">
-          Add open revolving credit cards only.
-          Do not include collections, installment loans,
-          or closed accounts in this calculator.
-        </p>
-
-        <div id="card-list"></div>
-
-        <button id="add-card" class="secondary-button"
-                type="button">
-          + Add another card
+        <button id="calculate" class="calculate-button" type="button">
+          Calculate my plan <span aria-hidden="true">↗</span>
         </button>
-
-        <div class="field">
-          <label for="target">Utilization target</label>
-          <select id="target">
-            <option value="30">30%</option>
-            <option value="10">10%</option>
-            <option value="5">5%</option>
-          </select>
-        </div>
-
-        <button id="calculate" class="primary-button"
-                type="button">
-          Calculate my plan
-        </button>
-
         <p id="error" class="error" role="alert"></p>
       </div>
 
-      <div class="panel results" aria-live="polite">
-        <p class="eyebrow">Your credit snapshot</p>
-        <h2>See the bigger picture.</h2>
-
-        <p class="result-label">Overall utilization</p>
-        <p id="overall-utilization" class="result-number">—</p>
-
-        <div class="progress" aria-hidden="true">
-          <div id="overall-progress"></div>
+      <div class="panel results-panel">
+        <div class="results-heading">
+          <p class="eyebrow">YOUR CREDIT SNAPSHOT</p>
+          <span class="snapshot-label">Live calculation</span>
         </div>
 
-        <div class="stats">
-          <div>
-            <p class="result-label">Total balances</p>
-            <p id="total-balance" class="stat-value">—</p>
+        <div class="utilization-section">
+          <div class="utilization-copy">
+            <p id="overall-utilization" class="hero-number">—</p>
+            <p class="metric-caption">Overall utilization</p>
+            <div class="linear-track" aria-hidden="true">
+              <div id="overall-progress" class="linear-fill"></div>
+            </div>
           </div>
-          <div>
-            <p class="result-label">Total credit limits</p>
-            <p id="total-limit" class="stat-value">—</p>
+
+          <div class="ring" id="utilization-ring" role="img"
+               aria-label="Utilization chart awaiting calculation">
+            <div class="ring-center">
+              <strong id="ring-number">—</strong>
+              <span>utilized</span>
+            </div>
           </div>
         </div>
 
-        <div class="separator"></div>
+        <div class="metrics-grid">
+          <div class="metric-item">
+            <span class="metric-icon">▤</span>
+            <strong id="total-balance">—</strong>
+            <span>Total balances</span>
+          </div>
+          <div class="metric-item">
+            <span class="metric-icon">▣</span>
+            <strong id="total-limit">—</strong>
+            <span>Total credit limits</span>
+          </div>
+          <div class="metric-item highlight-metric">
+            <span class="metric-icon">◎</span>
+            <strong id="payment-needed">—</strong>
+            <span>Payment to target</span>
+          </div>
+        </div>
 
-        <p class="result-label">
-          Payment to reach overall target
-        </p>
-        <p id="payment-needed" class="result-number">—</p>
-
-        <p id="explanation" class="explanation">
-          Add your cards and calculate your plan.
-        </p>
+        <div class="next-step">
+          <div class="next-step-icon">↗</div>
+          <div>
+            <h3>Your next step</h3>
+            <p id="explanation">
+              Add your cards and calculate to see your payment target.
+            </p>
+          </div>
+        </div>
       </div>
     </section>
 
-    <section class="breakdown">
-      <div class="section-heading">
+    <section class="insights-section">
+      <div class="insights-header">
         <div>
-          <p class="eyebrow">02 / Account breakdown</p>
-          <h2>Card-by-card overview</h2>
+          <p class="eyebrow">ACCOUNT INSIGHTS</p>
+          <h2>The details matter.</h2>
         </div>
+        <p>Individual card utilization</p>
       </div>
-
-      <div id="card-breakdown" class="breakdown-grid">
-        <p class="helper">
-          Your account breakdown will appear here.
-        </p>
+      <div id="card-breakdown" class="insights-grid">
+        <p class="empty-state">Your card breakdown will appear here.</p>
       </div>
     </section>
 
-    <section class="disclaimer">
-      <h2>Built for clarity, not promises.</h2>
-      <p>
-        Credit utilization is one factor in credit scoring.
-        These calculations do not predict credit scores or
-        guarantee improvements. Payment estimates assume
-        balances and limits remain unchanged, with no new
-        purchases, interest, or fees.
-      </p>
-      <p>
-        Paying essential expenses and meeting required
-        payment obligations should take priority over
-        optional payments toward a utilization target.
-      </p>
-      <p>
-        For free credit education, visit the
+    <section class="education-note">
+      <div class="education-symbol">i</div>
+      <div>
+        <h3>Understanding your numbers</h3>
+        <p>
+          Utilization is one credit-scoring factor, not a score prediction.
+          A 30%, 10%, or 5% target is a planning scenario, not a
+          guarantee of improvement. Calculations exclude interest,
+          fees, purchases, and changes to credit limits.
+          Prioritize essential expenses and required payments.
+        </p>
         <a href="https://www.consumerfinance.gov/consumer-tools/credit-reports-and-scores/"
            target="_blank" rel="noopener noreferrer">
-          Consumer Financial Protection Bureau
-        </a>.
-      </p>
+          Explore free CFPB credit resources ↗
+        </a>
+      </div>
     </section>
   </main>
 
   <footer>
-    <span>REBUILD © 2026</span>
-    <span>Privacy first. Progress always.</span>
+    <span class="footer-brand">REBUILD<span> / </span> Financial clarity</span>
+    <span>Calculations stay in your browser. Nothing is saved or uploaded.</span>
+    <span>© 2026 REBUILD</span>
   </footer>
 </body>
 </html>

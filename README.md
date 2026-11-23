@@ -215,9 +215,33 @@ demand, not delivered on a schedule. Daily and seven-day windows use UTC,
 exclude pending transactions, and show net posted activity by currency.
 Returned balances and limits may be stale.
 
+## Target technology stack
+
+This is the planned architecture, not the current MVP implementation:
+
+| Component | Planned technology |
+| --- | --- |
+| Frontend | Next.js |
+| Mobile | Responsive web first; React Native later |
+| Backend | Python and FastAPI |
+| Database | Supabase PostgreSQL |
+| Authentication | Supabase Auth |
+| AI | OpenAI API |
+| Document storage | Private encrypted storage |
+| PDF extraction | OCR and document parsing |
+| Hosting | Vercel and a cloud backend |
+| Payments | Stripe, after compliance review |
+
+The onboarding preview uses Supabase Auth and a test PostgreSQL profile schema,
+but has not been verified against a configured project. The Next.js frontend,
+FastAPI backend, AI integration, document storage and extraction, cloud
+deployment, and payments are not implemented. Secure document handling and
+the production security requirements above must be addressed before using
+real consumer data.
+
 ## Development
 
-The app uses HTML, CSS, JavaScript, an optional local Node.js server, the
+The current MVP uses HTML, CSS, JavaScript, an optional local Node.js server, the
 Supabase JavaScript SDK for onboarding, and a Plaid Sandbox integration.
 
 ```sh

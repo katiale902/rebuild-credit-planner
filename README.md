@@ -10,7 +10,7 @@ A privacy-first credit rebuilding tool.
 Make credit recovery easier to understand, especially for
 people managing debt, damaged credit, and limited budgets.
 
-## Version 0.1 — Credit Utilization Planner
+## Credit planner and recovery toolkit
 
 The first feature will help users:
 
@@ -18,6 +18,19 @@ The first feature will help users:
 - Explore different utilization targets.
 - Estimate payments needed to reach those targets.
 - Understand the limitations of credit-score predictions.
+- Estimate a utilization timeline and explore a payment allocation using
+  their manually entered cards.
+- Review negative items, compare bureau statuses, balances and reported dates,
+  and consider collection
+  resolution and identity theft recovery steps.
+- Review application readiness and profile strengths, draft a truthful
+  goodwill request, and create a maintenance checklist.
+
+All tools run locally in the browser. No information is saved or uploaded;
+refreshing or leaving the page clears the entries and results. The tools do
+not access credit reports, contact creditors or bureaus, submit disputes,
+send reminders, or predict credit scores or lending decisions. Estimates
+exclude interest, fees, new purchases, and other changes.
 
 ## Principles
 
@@ -34,6 +47,8 @@ In development — private testing.
 ## Technology
 
 HTML, CSS, JavaScript.
+
+Run focused tests with `node --test tests/recovery-tools.test.js`.
 
 ## Disclaimer
 

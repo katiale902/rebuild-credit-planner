@@ -1,161 +1,178 @@
 
 /*
- * REBUILD — Multi-Card Credit Planner
- * Version 0.2
- *
- * All calculations run locally in the browser.
- * No financial information is transmitted or stored.
+ * REBUILD v0.3
+ * Premium dashboard / multi-card planner
+ * Browser-only calculations; no storage or network calls.
  */
 
 const cardList = document.getElementById("card-list");
-const addCardButton = document.getElementById("add-card");
-const calculateButton = document.getElementById("calculate");
-const targetInput = document.getElementById("target");
-const errorOutput = document.getElementById("error");
+const breakdown = document.getElementById("card-breakdown");
+const error = document.getElementById("error");
 
-const overallOutput =
-  document.getElementById("overall-utilization");
-const progressOutput =
-  document.getElementById("overall-progress");
-const balanceOutput =
-  document.getElementById("total-balance");
-const limitOutput =
-  document.getElementById("total-limit");
-const paymentOutput =
-  document.getElementById("payment-needed");
-const explanationOutput =
-  document.getElementById("explanation");
-const breakdownOutput =
-  document.getElementById("card-breakdown");
-const cardCountOutput =
-  document.getElementById("card-count");
+const overall = document.getElementById("overall-utilization");
+const ringNumber = document.getElementById("ring-number");
+const ring = document.getElementById("utilization-ring");
+const progress = document.getElementById("overall-progress");
+const totalBalanceOutput = document.getElementById("total-balance");
+const totalLimitOutput = document.getElementById("total-limit");
+const paymentOutput = document.getElementById("payment-needed");
+const explanation = document.getElementById("explanation");
 
-let nextCardId = 1;
+let nextId = 1;
+let target = 30;
 
-const formatMoney = (value) =>
-  value.toLocaleString("en-US", {
-    style: "currency",
-    currency: "USD",
-  });
+const money = value => value.toLocaleString("en-US", {
+  style: "currency",
+  currency: "USD"
+});
 
-function createField(labelText, className, placeholder, min) {
-  const field = document.createElement("div");
-  field.className = "field";
+function resetResults() {
+  overall.textContent = "—";
+  ringNumber.textContent = "—";
+  ring.style.background = "#e3eae5";
+  ring.setAttribute("aria-label", "Utilization chart awaiting calculation");
+  progress.style.width = "0%";
+  totalBalanceOutput.textContent = "—";
+  totalLimitOutput.textContent = "—";
+  paymentOutput.textContent = "—";
+  explanation.textContent =
+    "Add your cards and calculate to see your payment target.";
+  breakdown.replaceChildren();
+}
+
+function makeInput(labelText, type, className, placeholder, id) {
+  const wrapper = document.createElement("div");
+  wrapper.className = "field";
 
   const label = document.createElement("label");
-  const input = document.createElement("input");
-
-  const inputId = `field-${nextCardId}-${className}`;
-
-  label.htmlFor = inputId;
   label.textContent = labelText;
+  label.htmlFor = id;
 
-  input.id = inputId;
+  const input = document.createElement("input");
+  input.type = type;
   input.className = className;
-  input.type = "number";
-  input.min = String(min);
-  input.step = "0.01";
+  input.id = id;
   input.placeholder = placeholder;
 
-  field.append(label, input);
-  return field;
+  if (type === "number") {
+    input.min = className === "limit" ? "0.01" : "0";
+    input.step = "0.01";
+    input.inputMode = "decimal";
+  } else {
+    input.maxLength = 40;
+  }
+
+  wrapper.append(label, input);
+  return wrapper;
 }
 
 function addCard() {
-  const cardId = nextCardId++;
+  const id = nextId++;
 
-  const entry = document.createElement("div");
-  entry.className = "card-entry";
-  entry.dataset.cardId = String(cardId);
+  const card = document.createElement("div");
+  card.className = "account-card";
 
-  const header = document.createElement("div");
-  header.className = "card-entry-header";
+  const summary = document.createElement("div");
+  summary.className = "account-summary";
 
-  const title = document.createElement("h3");
-  title.textContent = `Card ${cardId}`;
+  const icon = document.createElement("span");
+  icon.className = "account-icon";
+  icon.textContent = "▭";
+  icon.setAttribute("aria-hidden", "true");
 
-  const removeButton = document.createElement("button");
-  removeButton.type = "button";
-  removeButton.className = "remove-button";
-  removeButton.textContent = "Remove";
-  removeButton.setAttribute(
-    "aria-label",
-    `Remove card ${cardId}`
+  const info = document.createElement("div");
+  info.className = "account-info";
+
+  const title = document.createElement("strong");
+  title.className = "account-name";
+  title.textContent = `Card ${id}`;
+
+  const detail = document.createElement("span");
+  detail.className = "account-detail";
+  detail.textContent = "Enter balance and limit";
+
+  info.append(title, detail);
+
+  const badge = document.createElement("span");
+  badge.className = "util-badge";
+  badge.textContent = "—";
+
+  summary.append(icon, info, badge);
+
+  const fields = document.createElement("div");
+  fields.className = "account-fields";
+
+  const nameField = makeInput(
+    "Nickname", "text", "name", "Everyday card", `name-${id}`
+  );
+  const balanceField = makeInput(
+    "Balance ($)", "number", "balance", "4200", `balance-${id}`
+  );
+  const limitField = makeInput(
+    "Limit ($)", "number", "limit", "5000", `limit-${id}`
   );
 
-  removeButton.addEventListener("click", () => {
-    entry.remove();
-    updateCardCount();
-    clearResults();
+  fields.append(nameField, balanceField, limitField);
+
+  const remove = document.createElement("button");
+  remove.type = "button";
+  remove.className = "remove-card";
+  remove.textContent = "Remove card";
+  remove.setAttribute("aria-label", `Remove card ${id}`);
+
+  remove.addEventListener("click", () => {
+    card.remove();
+    resetResults();
+    error.textContent = "";
   });
 
-  header.append(title, removeButton);
+  card.append(summary, fields, remove);
+  cardList.append(card);
 
-  const nameField = document.createElement("div");
-  nameField.className = "field";
+  card.addEventListener("input", () => {
+    const name = card.querySelector(".name").value.trim();
+    const balanceText = card.querySelector(".balance").value;
+    const limitText = card.querySelector(".limit").value;
 
-  const nameLabel = document.createElement("label");
-  nameLabel.htmlFor = `card-name-${cardId}`;
-  nameLabel.textContent = "Card nickname";
+    title.textContent = name || `Card ${id}`;
 
-  const nameInput = document.createElement("input");
-  nameInput.id = `card-name-${cardId}`;
-  nameInput.className = "card-name";
-  nameInput.type = "text";
-  nameInput.maxLength = 40;
-  nameInput.placeholder = "e.g. Everyday card";
+    const b = Number(balanceText);
+    const l = Number(limitText);
 
-  nameField.append(nameLabel, nameInput);
+    if (
+      balanceText !== "" &&
+      limitText !== "" &&
+      Number.isFinite(b) &&
+      Number.isFinite(l) &&
+      b >= 0 && l > 0
+    ) {
+      const percent = b / l * 100;
+      badge.textContent = percent.toFixed(1) + "%";
+      badge.classList.toggle("high", percent > 30);
+      detail.textContent = `${money(b)} of ${money(l)}`;
+    } else {
+      badge.textContent = "—";
+      badge.classList.remove("high");
+      detail.textContent = "Enter balance and limit";
+    }
 
-  const numbers = document.createElement("div");
-  numbers.className = "field-grid";
-
-  numbers.append(
-    createField("Current balance ($)", "card-balance", "4200", 0),
-    createField("Credit limit ($)", "card-limit", "5000", 0.01)
-  );
-
-  entry.append(header, nameField, numbers);
-  cardList.append(entry);
-
-  updateCardCount();
-  clearResults();
-}
-
-function updateCardCount() {
-  const count = cardList.querySelectorAll(".card-entry").length;
-  cardCountOutput.textContent =
-    `${count} ${count === 1 ? "card" : "cards"}`;
-}
-
-function clearResults() {
-  overallOutput.textContent = "—";
-  progressOutput.style.width = "0%";
-  balanceOutput.textContent = "—";
-  limitOutput.textContent = "—";
-  paymentOutput.textContent = "—";
-  explanationOutput.textContent =
-    "Enter your card details and calculate your plan.";
-  breakdownOutput.replaceChildren();
-  errorOutput.textContent = "";
+    resetResults();
+    error.textContent = "";
+  });
 }
 
 function readCards() {
-  const entries = [
-    ...cardList.querySelectorAll(".card-entry")
-  ];
+  const elements = [...cardList.querySelectorAll(".account-card")];
 
-  if (entries.length === 0) {
-    throw new Error("Add at least one credit card.");
+  if (!elements.length) {
+    throw new Error("Add at least one card.");
   }
 
-  return entries.map((entry, index) => {
-    const nameInput = entry.querySelector(".card-name");
-    const balanceInput = entry.querySelector(".card-balance");
-    const limitInput = entry.querySelector(".card-limit");
-
-    const balanceText = balanceInput.value.trim();
-    const limitText = limitInput.value.trim();
+  return elements.map((element, index) => {
+    const name = element.querySelector(".name").value.trim()
+      || `Card ${index + 1}`;
+    const balanceText = element.querySelector(".balance").value.trim();
+    const limitText = element.querySelector(".limit").value.trim();
 
     const balance = Number(balanceText);
     const limit = Number(limitText);
@@ -168,121 +185,117 @@ function readCards() {
       balance < 0 ||
       limit <= 0
     ) {
-      throw new Error(
-        `Check the balance and credit limit for card ${index + 1}.`
-      );
+      throw new Error(`Enter valid amounts for ${name}.`);
     }
 
     return {
-      name: nameInput.value.trim() || `Card ${index + 1}`,
+      name,
       balance,
       limit,
-      utilization: (balance / limit) * 100
+      utilization: balance / limit * 100
     };
   });
 }
 
-function createBreakdownCard(card) {
-  const element = document.createElement("article");
-  element.className = "breakdown-card";
+function makeInsight(card) {
+  const article = document.createElement("article");
+  article.className = "insight-card";
 
   const title = document.createElement("h3");
   title.textContent = card.name;
 
-  const value = document.createElement("p");
-  value.className = "breakdown-value";
-  value.textContent = `${card.utilization.toFixed(1)}%`;
+  const value = document.createElement("div");
+  value.className = "insight-value";
+  value.textContent = card.utilization.toFixed(1) + "%";
 
-  const bar = document.createElement("div");
-  bar.className = "mini-progress";
-  bar.setAttribute("aria-hidden", "true");
+  const track = document.createElement("div");
+  track.className = "insight-track";
+  track.setAttribute("aria-hidden", "true");
 
   const fill = document.createElement("div");
-  fill.className = "mini-progress-fill";
-  fill.style.width = `${Math.min(card.utilization, 100)}%`;
-  bar.append(fill);
+  fill.className = "insight-fill";
+  fill.style.width = Math.min(card.utilization, 100) + "%";
+
+  if (card.utilization > 30) {
+    fill.style.background = "#bc6b62";
+  }
+
+  track.append(fill);
 
   const detail = document.createElement("p");
-  detail.className = "breakdown-detail";
   detail.textContent =
-    `${formatMoney(card.balance)} balance / ` +
-    `${formatMoney(card.limit)} limit`;
+    `${money(card.balance)} balance / ${money(card.limit)} limit`;
 
-  element.append(title, value, bar, detail);
-  return element;
+  article.append(title, value, track, detail);
+  return article;
 }
 
-function calculatePlan() {
+function calculate() {
   try {
     const cards = readCards();
-    const target = Number(targetInput.value);
 
-    const totalBalance = cards.reduce(
-      (sum, card) => sum + card.balance, 0
+    const balance = cards.reduce((sum, c) => sum + c.balance, 0);
+    const limit = cards.reduce((sum, c) => sum + c.limit, 0);
+    const utilization = balance / limit * 100;
+
+    const rawPayment = Math.max(0, balance - limit * target / 100);
+    const payment = Math.ceil(rawPayment * 100 - 0.000001) / 100;
+
+    overall.textContent = utilization.toFixed(1) + "%";
+    ringNumber.textContent = Math.round(utilization) + "%";
+
+    const displayPercent = Math.min(utilization, 100);
+    ring.style.background =
+      `conic-gradient(#398b53 0% ${displayPercent}%, ` +
+      `#e3eae5 ${displayPercent}% 100%)`;
+
+    ring.setAttribute(
+      "aria-label",
+      `Overall credit utilization ${utilization.toFixed(1)} percent`
     );
 
-    const totalLimit = cards.reduce(
-      (sum, card) => sum + card.limit, 0
-    );
+    progress.style.width = displayPercent + "%";
 
-    const utilization =
-      (totalBalance / totalLimit) * 100;
+    totalBalanceOutput.textContent = money(balance);
+    totalLimitOutput.textContent = money(limit);
+    paymentOutput.textContent = money(payment);
 
-    const targetBalance = totalLimit * (target / 100);
+    explanation.textContent = payment > 0
+      ? `Reducing your combined balances by ${money(payment)} ` +
+        `would bring overall utilization to ${target}% or lower, ` +
+        `assuming no other changes.`
+      : `Your combined utilization is already at or below ` +
+        `${target}%. No additional payment is needed to meet ` +
+        `this mathematical target.`;
 
-    const paymentNeeded = Math.max(
-      0,
-      Math.ceil(
-        (totalBalance - targetBalance) * 100 - 0.000001
-      ) / 100
-    );
-
-    overallOutput.textContent =
-      `${utilization.toFixed(1)}%`;
-
-    progressOutput.style.width =
-      `${Math.min(utilization, 100)}%`;
-
-    balanceOutput.textContent =
-      formatMoney(totalBalance);
-
-    limitOutput.textContent =
-      formatMoney(totalLimit);
-
-    paymentOutput.textContent =
-      formatMoney(paymentNeeded);
-
-    explanationOutput.textContent =
-      paymentNeeded > 0
-        ? `Reducing your combined balances by ` +
-          `${formatMoney(paymentNeeded)} would bring ` +
-          `overall utilization to ${target}% or lower, ` +
-          `assuming no other changes.`
-        : `Your combined utilization is already at ` +
-          `or below ${target}%.`;
-
-    breakdownOutput.replaceChildren(
-      ...cards.map(createBreakdownCard)
-    );
-
-    errorOutput.textContent = "";
-  } catch (error) {
-    clearResults();
-    errorOutput.textContent = error.message;
+    breakdown.replaceChildren(...cards.map(makeInsight));
+    error.textContent = "";
+  } catch (err) {
+    resetResults();
+    error.textContent = err.message;
   }
 }
 
-addCardButton.addEventListener("click", addCard);
-calculateButton.addEventListener("click", calculatePlan);
+document.getElementById("add-card")
+  .addEventListener("click", addCard);
 
-targetInput.addEventListener("change", () => {
-  if (overallOutput.textContent !== "—") {
-    calculatePlan();
-  }
+document.getElementById("calculate")
+  .addEventListener("click", calculate);
+
+document.querySelectorAll(".target-button").forEach(button => {
+  button.addEventListener("click", () => {
+    target = Number(button.dataset.target);
+
+    document.querySelectorAll(".target-button").forEach(item => {
+      const selected = item === button;
+      item.classList.toggle("selected", selected);
+      item.setAttribute("aria-pressed", String(selected));
+    });
+
+    if (overall.textContent !== "—") {
+      calculate();
+    }
+  });
 });
 
-// Avoid displaying results calculated from old inputs.
-cardList.addEventListener("input", clearResults);
-
-// Start with one empty card.
 addCard();

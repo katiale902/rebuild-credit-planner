@@ -5,6 +5,19 @@ A privacy first credit rebuilding tool helping users understand credit utilizati
 
 A privacy-first credit rebuilding tool.
 
+## MVP preview
+
+The planner calculates utilization and a payment target for multiple cards:
+
+![Credit utilization planner showing two example cards, 36% utilization, and a $300 payment target](assets/mvp-planner.png)
+
+The recovery toolkit provides ten educational tools, including a timeline:
+
+![Recovery toolkit showing a two-month example timeline and the ten available tools](assets/mvp-toolkit.png)
+
+The screenshots use fictional example data. To try the MVP, open `index.html`
+in a browser.
+
 ## Mission
 
 Make credit recovery easier to understand, especially for

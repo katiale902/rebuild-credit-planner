@@ -514,6 +514,17 @@ h1 span { color: var(--green); }
   overflow-wrap: anywhere;
 }
 .tool-card a { color: #28643f; }
+.connection-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.tool-card button:disabled { opacity: .55; cursor: not-allowed; }
+#plaid-reports:not(:empty) {
+  margin-top: 16px;
+  padding: 14px;
+  border-radius: 10px;
+  background: #f0f8f1;
+  overflow-wrap: anywhere;
+}
+#plaid-reports h4 { margin: 12px 0 4px; }
+#plaid-reports h4:first-child { margin-top: 0; }
 .dispute-entry {
   margin-top: 12px;
   padding: 14px;

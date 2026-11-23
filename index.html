@@ -16,6 +16,7 @@
   <script src="dispute-tracker.js" defer></script>
   <script src="planner-storage.js" defer></script>
   <script src="print-plan.js" defer></script>
+  <script src="plaid-client.js" defer></script>
 </head>
 <body>
   <header class="site-header">
@@ -172,9 +173,9 @@
           <p class="eyebrow">YOUR RECOVERY TOOLKIT</p>
           <h2>Make your next move.</h2>
         </div>
-        <p>Manual entry only. Toolkit entries are not saved or sent.</p>
+        <p>Manual tools stay local. Optional connected reports use Plaid Sandbox.</p>
       </div>
-      <p class="tools-intro">These educational tools use only what you enter here. They cannot see your reports, predict scores or decisions, file disputes, or send reminders. Toolkit entries disappear when you leave or refresh.</p>
+      <p class="tools-intro">Manual tools use what you enter here; their entries disappear when you leave or refresh. Optional connected-card reports use Plaid test accounts only. No tool accesses credit reports, predicts scores or decisions, files disputes, or sends reminders.</p>
       <div class="print-action">
         <div>
           <h3>Take your action plan with you</h3>
@@ -193,6 +194,7 @@
           <li><a href="#tool-profile">I'm not sure where to start</a></li>
           <li><a href="#tool-optimizer">Decide how to pay down cards</a></li>
           <li><a href="#tool-timeline">Estimate a utilization timeline</a></li>
+          <li><a href="#tool-connected">Explore connected-card reports (sandbox)</a></li>
           <li><a href="#tool-bureau">Compare my credit reports</a></li>
           <li><a href="#tool-bureau">Review a possible report error</a></li>
           <li><a href="#tool-disputes">Track a dispute response</a></li>
@@ -208,6 +210,19 @@
         <h3 id="group-plan">Plan card payments</h3>
         <p>Explore how payments could affect your utilization.</p>
         <div class="tools-grid">
+        <details class="tool-card" id="tool-connected">
+          <summary><span>12</span> Connected Card Reports <small>Sandbox</small></summary>
+          <p>Optional test-only connection using Plaid Sandbox. Use only Plaid test accounts; real accounts cannot be connected. Connecting sends information to Plaid. Reports are generated when you open or refresh them—not delivered on a schedule.</p>
+          <p>Tokens stay in the local server's memory for at most eight hours. Disconnect before the session expires or the server stops to remove the sandbox connection from Plaid. Card-plan saving above does not save connected data.</p>
+          <div class="connection-actions">
+            <button type="button" id="plaid-connect">Connect a sandbox account</button>
+            <button type="button" id="plaid-refresh" hidden>Refresh reports</button>
+            <button type="button" id="plaid-disconnect" hidden>Disconnect sandbox account</button>
+          </div>
+          <p id="plaid-status" role="status" aria-live="polite">Start the local sandbox server to use this feature.</p>
+          <div id="plaid-reports" aria-live="polite"></div>
+        </details>
+
         <details class="tool-card" id="tool-timeline">
           <summary><span>01</span> Credit Recovery Timeline</summary>
           <p>Estimate how long it could take to reach the utilization target selected above, using each card's APR and minimum payment.</p>
@@ -453,7 +468,7 @@
 
   <footer>
     <span class="footer-brand">REBUILD<span> / </span> Financial clarity</span>
-    <span>Calculations stay in your browser. Card-plan saving is optional; nothing is uploaded.</span>
+    <span>Manual calculations stay in your browser. Optional sandbox connections use Plaid.</span>
     <span>© 2026 REBUILD</span>
   </footer>
   <section id="printable-plan" class="printable-plan" aria-label="Printable action plan"></section>

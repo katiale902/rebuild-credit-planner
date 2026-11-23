@@ -15,7 +15,7 @@ The recovery toolkit provides educational tools, including a timeline,
 manual report review, and a session-only dispute tracker:
 Choose a goal to open a suggested tool, or browse tools grouped by purpose:
 
-![Recovery toolkit with goal links and ten tools grouped by purpose](assets/mvp-toolkit.png)
+![Recovery toolkit with goal links and tools grouped by purpose, including connected-card sandbox reports](assets/mvp-toolkit.png)
 
 The screenshots use fictional example data. To try the MVP, open `index.html`
 in a browser.
@@ -46,8 +46,8 @@ The first feature will help users:
 - Review application readiness and profile strengths, draft a truthful
   goodwill request, and create a maintenance checklist.
 
-All tools run locally in the browser; nothing is uploaded. By default nothing
-is saved. You can opt in to saving card names, balances, limits, APRs, minimums
+Manual tools run locally in the browser and do not upload their entries. By
+default nothing is saved. You can opt in to saving card names, balances, limits, APRs, minimums
 and your target in this browser, and delete the saved plan at any time. Browser
 storage is not encrypted and may be readable by others using the device.
 Toolkit entries, report comparisons, and dispute logs are never saved and
@@ -63,10 +63,41 @@ payment target is a simple calculation that excludes interest. You can print
 the current snapshot and generated toolkit results; printed pages may contain
 sensitive information.
 
+## Optional connected-card sandbox
+
+The connected-card prototype is **Plaid Sandbox only**; it cannot connect real
+financial accounts and is not production-ready. It requires Node.js 20.3+
+and Plaid Sandbox credentials. Set `PLAID_CLIENT_ID` and `PLAID_SECRET` in
+your local shell (never commit them), run `node plaid-server.js`, and open
+`http://127.0.0.1:3000`. Follow the official
+[Plaid Sandbox guide](https://plaid.com/docs/sandbox/) to connect a test
+institution using test credentials. Manual tools remain available by opening
+`index.html` directly without a server or Plaid.
+
+Connecting is optional and sends test connection data to Plaid. The local
+server holds sandbox access tokens only in memory; they are not stored in the
+browser, and expire from the server session after eight hours or on restart.
+Use **Disconnect sandbox account** before closing the server to remove the
+item from Plaid before the eight-hour session expires or the server stops;
+expiry and restarting the server do not revoke the item. On a
+shared device, protect access to the browser and server. This local-only
+prototype has no user accounts or durable token storage and must not be
+exposed to the internet.
+
+Reports are generated on demand, not sent daily or weekly. The daily report
+uses the current UTC calendar day; the weekly report covers the current UTC
+day and six preceding days. They summarize net posted activity (purchases
+positive; credits and payments negative), exclude pending transactions, and
+group amounts by currency. Account balances and limits are the latest values
+returned by Plaid and may be stale. Plaid may need time to prepare transaction
+history; a report can be incomplete if the provider has not returned data.
+Suggestions are educational rules, not personalized advice or score
+predictions.
+
 ## Principles
 
 - Privacy by default.
-- No bank connections required.
+- No bank connections required for manual tools.
 - No misleading credit repair promises.
 - Clear and accessible financial education.
 - Free access to essential features.
@@ -77,7 +108,7 @@ In development — private testing.
 
 ## Technology
 
-HTML, CSS, JavaScript.
+HTML, CSS, JavaScript, and an optional local Node.js sandbox server.
 
 Run focused tests with `node --test tests/*.test.js`.
 

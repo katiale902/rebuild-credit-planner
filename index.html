@@ -4,15 +4,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-
-  <title>REBUILD — Your Credit, Reimagined</title>
   <meta name="description"
-        content="A privacy-first credit rebuilding planner.">
-
+        content="A privacy-first credit utilization planner.">
+  <title>REBUILD — Credit Recovery Planner</title>
   <link rel="stylesheet" href="style.css">
   <script src="script.js" defer></script>
 </head>
-
 <body>
   <header class="site-header">
     <a href="index.html" class="logo">REBUILD<span>.</span></a>
@@ -21,57 +18,104 @@
 
   <main>
     <section class="hero">
-      <p class="eyebrow">A smarter way forward</p>
+      <p class="eyebrow">01 / Understand your credit</p>
       <h1>Your credit history isn't your future.</h1>
       <p class="intro">
-        Understand where you stand. Make a plan.
-        Take your next step with confidence.
+        See how your credit card balances affect utilization.
+        Explore payment targets and make your next move
+        with more clarity.
       </p>
+      <div class="privacy-note">
+        No account. No credit pull. No data uploaded.
+      </div>
     </section>
 
-    <section class="planner" aria-labelledby="planner-title">
+    <section class="workspace" aria-labelledby="planner-title">
       <div class="panel">
-        <p class="eyebrow">01 / The starting point</p>
-        <h2 id="planner-title">Your credit snapshot</h2>
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Your accounts</p>
+            <h2 id="planner-title">Credit card planner</h2>
+          </div>
+          <span id="card-count" class="count">1 card</span>
+        </div>
 
-        <label for="balance">Credit card balance</label>
-        <input id="balance" type="number"
-               min="0" step="0.01" placeholder="e.g. 4200">
+        <p class="helper">
+          Add open revolving credit cards only.
+          Do not include collections, installment loans,
+          or closed accounts in this calculator.
+        </p>
 
-        <label for="limit">Credit limit</label>
-        <input id="limit" type="number"
-               min="0.01" step="0.01" placeholder="e.g. 5000">
+        <div id="card-list"></div>
 
-        <label for="target">Target utilization</label>
-        <select id="target">
-          <option value="30">30%</option>
-          <option value="10">10%</option>
-          <option value="5">5%</option>
-        </select>
-
-        <button id="calculate" type="button">
-          Calculate my next step
+        <button id="add-card" class="secondary-button"
+                type="button">
+          + Add another card
         </button>
 
-        <p id="error" role="alert"></p>
+        <div class="field">
+          <label for="target">Utilization target</label>
+          <select id="target">
+            <option value="30">30%</option>
+            <option value="10">10%</option>
+            <option value="5">5%</option>
+          </select>
+        </div>
+
+        <button id="calculate" class="primary-button"
+                type="button">
+          Calculate my plan
+        </button>
+
+        <p id="error" class="error" role="alert"></p>
       </div>
 
       <div class="panel results" aria-live="polite">
-        <p class="eyebrow">02 / Your results</p>
-        <h2>What your numbers mean</h2>
+        <p class="eyebrow">Your credit snapshot</p>
+        <h2>See the bigger picture.</h2>
 
-        <p class="result-label">Current utilization</p>
-        <p id="utilization" class="result-number">—</p>
+        <p class="result-label">Overall utilization</p>
+        <p id="overall-utilization" class="result-number">—</p>
 
-        <div class="progress">
-          <div id="progress-fill"></div>
+        <div class="progress" aria-hidden="true">
+          <div id="overall-progress"></div>
         </div>
 
-        <p class="result-label">Estimated payment to target</p>
-        <p id="payment" class="result-number">—</p>
+        <div class="stats">
+          <div>
+            <p class="result-label">Total balances</p>
+            <p id="total-balance" class="stat-value">—</p>
+          </div>
+          <div>
+            <p class="result-label">Total credit limits</p>
+            <p id="total-limit" class="stat-value">—</p>
+          </div>
+        </div>
+
+        <div class="separator"></div>
+
+        <p class="result-label">
+          Payment to reach overall target
+        </p>
+        <p id="payment-needed" class="result-number">—</p>
 
         <p id="explanation" class="explanation">
-          Enter your numbers to get started.
+          Add your cards and calculate your plan.
+        </p>
+      </div>
+    </section>
+
+    <section class="breakdown">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">02 / Account breakdown</p>
+          <h2>Card-by-card overview</h2>
+        </div>
+      </div>
+
+      <div id="card-breakdown" class="breakdown-grid">
+        <p class="helper">
+          Your account breakdown will appear here.
         </p>
       </div>
     </section>
@@ -79,18 +123,30 @@
     <section class="disclaimer">
       <h2>Built for clarity, not promises.</h2>
       <p>
-        Credit utilization is only one factor in credit
-        scoring. This tool provides educational estimates,
-        not guaranteed score improvements or personalized
-        financial advice.
+        Credit utilization is one factor in credit scoring.
+        These calculations do not predict credit scores or
+        guarantee improvements. Payment estimates assume
+        balances and limits remain unchanged, with no new
+        purchases, interest, or fees.
+      </p>
+      <p>
+        Paying essential expenses and meeting required
+        payment obligations should take priority over
+        optional payments toward a utilization target.
+      </p>
+      <p>
+        For free credit education, visit the
+        <a href="https://www.consumerfinance.gov/consumer-tools/credit-reports-and-scores/"
+           target="_blank" rel="noopener noreferrer">
+          Consumer Financial Protection Bureau
+        </a>.
       </p>
     </section>
   </main>
 
   <footer>
-    <span>© REBUILD</span>
+    <span>REBUILD © 2026</span>
     <span>Privacy first. Progress always.</span>
   </footer>
 </body>
 </html>
-

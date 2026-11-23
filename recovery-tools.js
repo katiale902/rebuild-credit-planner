@@ -183,3 +183,24 @@ cardList.addEventListener("click", event => {
 document.querySelectorAll(".target-button").forEach(button => {
   button.addEventListener("click", clearPlannerToolResults);
 });
+
+document.querySelectorAll(".goal-links a").forEach(link => {
+  link.addEventListener("click", event => {
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    const tool = document.getElementById(link.hash.slice(1));
+    tool.open = true;
+    if (location.hash !== link.hash) history.pushState(null, "", link.hash);
+    const summary = tool.querySelector("summary");
+    summary.focus({ preventScroll: true });
+    summary.scrollIntoView({ block: "start" });
+  });
+});
+
+function openLinkedTool() {
+  const tool = document.getElementById(location.hash.slice(1));
+  if (tool && tool.matches("details.tool-card")) tool.open = true;
+}
+
+window.addEventListener("hashchange", openLinkedTool);
+openLinkedTool();

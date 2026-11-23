@@ -6,6 +6,11 @@ const vm = require("node:vm");
 
 function setup(cards) {
   const elements = new Map();
+  const windowListeners = {};
+  const goalLink = {
+    hash: "#tool-profile",
+    addEventListener(type, handler) { this[type] = handler; }
+  };
   function element(id) {
     if (!elements.has(id)) {
       const listeners = {};
@@ -23,9 +28,12 @@ function setup(cards) {
   const cardList = element("card-list");
   const context = {
     document: {
-      getElementById: element,
-      querySelectorAll: () => []
+      getElementById: id => id ? element(id) : null,
+      querySelectorAll: selector => selector === ".goal-links a" ? [goalLink] : []
     },
+    location: { hash: "" },
+    history: { pushState() {} },
+    window: { addEventListener(type, handler) { windowListeners[type] = handler; } },
     cardList,
     target: 30,
     readCards: () => cards,
@@ -45,7 +53,10 @@ function setup(cards) {
       return form.result.textContent;
     },
     element,
-    cardList
+    cardList,
+    goalLink,
+    location: context.location,
+    windowListeners
   };
 }
 
@@ -96,4 +107,26 @@ test("collection review rejects offers above the reported balance", () => {
   const app = setup([]);
   const result = app.run("collection-form", { balance: "100", offer: "101", verified: "no" });
   assert.match(result, /cannot exceed/);
+});
+
+test("goal links open and focus the suggested tool", () => {
+  const app = setup([]);
+  const tool = app.element("tool-profile");
+  let focused = false;
+  tool.querySelector = selector => {
+    assert.equal(selector, "summary");
+    return { focus() { focused = true; }, scrollIntoView() {} };
+  };
+  app.goalLink.click({ button: 0, preventDefault() {} });
+  assert.equal(tool.open, true);
+  assert.equal(focused, true);
+});
+
+test("direct tool links open their details", () => {
+  const app = setup([]);
+  const tool = app.element("tool-profile");
+  tool.matches = selector => selector === "details.tool-card";
+  app.location.hash = "#tool-profile";
+  app.windowListeners.hashchange();
+  assert.equal(tool.open, true);
 });

@@ -11,9 +11,10 @@ The planner calculates utilization and a payment target for multiple cards:
 
 ![Credit utilization planner showing two example cards, 36% utilization, and a $300 payment target](assets/mvp-planner.png)
 
-The recovery toolkit provides ten educational tools, including a timeline:
+The recovery toolkit provides ten educational tools, including a timeline.
+Choose a goal to open a suggested tool, or browse tools grouped by purpose:
 
-![Recovery toolkit showing a two-month example timeline and the ten available tools](assets/mvp-toolkit.png)
+![Recovery toolkit with goal links and ten tools grouped by purpose](assets/mvp-toolkit.png)
 
 The screenshots use fictional example data. To try the MVP, open `index.html`
 in a browser.

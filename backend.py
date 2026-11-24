@@ -27,7 +27,9 @@ STATIC = {
     **{f"/{name}": name for name in (
         "index.html", "style.css", "script.js", "payment-planning.js", "report-analysis.js",
         "recovery-tools.js", "report-review.js", "dispute-tracker.js", "planner-storage.js",
-        "print-plan.js", "plaid-client.js", "navigation.js", "onboarding.bundle.js",
+        "credit-report.js", "document-extraction.js", "synthetic-credit-reports.js",
+        "credit-report-ui.js", "print-plan.js", "plaid-client.js", "navigation.js",
+        "onboarding.bundle.js",
     )},
 }
 CSP = ("default-src 'self'; script-src 'self' https://cdn.plaid.com; "

@@ -172,6 +172,13 @@ deletion, vendor assessments, and independent testing are not established or
 verified here. Do not expose the local server to the internet or use real
 consumer information.
 
+The local server adds CSP, clickjacking, MIME-sniffing, referrer, browser
+permissions, and cache-control headers. These preview controls do not make
+the application production-ready. See
+[Security, privacy, and production readiness](SECURITY_AND_COMPLIANCE.md) for
+the data-flow summary, threat model, known limitations, legal applicability
+checklist, and production release gates.
+
 ## Running the preview
 
 Manual tools can be used by opening `index.html` directly. For the optional

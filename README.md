@@ -72,11 +72,19 @@ an evidence-supported dispute, obtains explicit consumer approval, submits
 through the appropriate bureau or furnisher, tracks responses, compares
 updated reporting, and closes the case.
 
-**Available in part:** Manual comparisons of bureau statuses, balances, limits,
-payment-history summaries and dates; cautious prompts for potential duplicate
-collections or older delinquency dates; and a session-only dispute log with
-user-entered deadlines, outcomes and evidence descriptions. Differences are
-not proof of an error or an inadequate investigation.
+**Available in part:** A Credit Reports section compares fictional,
+provider-shaped structured records for Equifax, Experian, and TransUnion. The
+versioned model preserves missing/uncertain values and source references;
+account matching distinguishes exact, probable, ambiguous, and unmatched
+records; and review findings cover potential differences in balances, limits,
+statuses, payment histories, ownership, dates, missing data, duplicate
+collections, and older negative information. Findings include evidence,
+uncertainty, alternatives, and verification steps. Users can review findings
+and add session-only, unverified correction notes. These are review prompts,
+not proof of an error, a legal violation, or an inadequate investigation.
+There is no document upload, real consumer data, or external AI processing.
+The session-only dispute log remains available with user-entered deadlines,
+outcomes, and evidence descriptions.
 
 **Not yet available:** Document upload/scanning or storage, AI dispute
 letters or personalized legal strategies, consumer approval and submission
@@ -139,7 +147,8 @@ include:
 - Manual planner and toolkit entries stay in the browser. Card-plan saving
   is optional, local, unencrypted, and can be deleted in the planner.
 - Report comparisons, dispute entries, and evidence descriptions are
-  session-only and disappear on refresh or leaving the page.
+  session-only and disappear on refresh or leaving the page. Credit-report
+  intelligence currently loads fictional fixtures only.
 - In the optional onboarding preview, Supabase stores the test account and
   the selected goal, monthly budget, priority, draft-notice acknowledgment,
   and roadmap progress. Card balances and report details are not saved to the
@@ -251,6 +260,12 @@ project. The Next.js frontend, production backend, AI integration, document
 storage and extraction, cloud deployment, and payments are not implemented.
 Secure document handling and the production security requirements above must
 be addressed before using real consumer data.
+
+The Stage 2 schema, extraction boundaries, matching rules, security
+limitations, and data dictionary are documented in
+[Credit report intelligence architecture](docs/CREDIT_REPORT_ARCHITECTURE.md)
+and the [credit report data dictionary](docs/CREDIT_REPORT_DATA_DICTIONARY.md).
+These documents do not certify legal compliance or production readiness.
 
 ## Development
 

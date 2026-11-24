@@ -20,10 +20,13 @@ launch.
   Plaid over HTTPS and holds sandbox access tokens in process memory for up to
   eight hours. Reports are fetched on demand. Restarting or expiring the local
   session does not remove a Plaid item; the user must disconnect it.
-- **Credit reports and disputes:** There is no report upload, document
-  storage, report parsing service, dispute submission, or server-side dispute
-  case storage. Manual comparison values, evidence descriptions, and dispute
-  tracker entries remain in page memory until navigation or refresh.
+- **Credit reports and disputes:** Browser-side parsing is limited to
+  provider-shaped structured JSON and fictional bureau fixtures. The page has
+  no report file picker, upload route, document storage, PDF/OCR implementation,
+  external AI processing, dispute submission, or server-side dispute case
+  storage. Parsed reports, review statuses, correction notes, manual
+  comparison values, evidence descriptions, and dispute tracker entries
+  remain in page memory until navigation or refresh.
 - **External dependencies:** Supabase and Plaid receive data only through the
   optional previews described above. No production vendor agreements or
   consumer-data processing arrangements are established.
@@ -45,8 +48,8 @@ Auth/PostgreSQL, and Plaid Sandbox. The manual tools do not require the server.
   bodies, and session mix-ups may target the local server.
 - An authenticated user may attempt to read or change another account's
   onboarding profile, or use an MFA-unverified session.
-- Untrusted account names, report text, and provider responses may be used for
-  script injection or unsafe output.
+- Untrusted account names, structured report text, extracted values, and
+  provider responses may be used for script injection or unsafe output.
 - Lost server state may leave a Sandbox item active at Plaid until explicitly
   removed. Provider or dependency compromise is outside this preview's control.
 
@@ -59,7 +62,9 @@ Auth/PostgreSQL, and Plaid Sandbox. The manual tools do not require the server.
   `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`,
   `Permissions-Policy`, and `Cache-Control: no-store`.
 - UI-generated content uses text nodes/text content rather than inserting
-  user-provided HTML.
+  user-provided HTML. The synthetic report parser bounds structured input,
+  preserves missing and uncertain values, and redacts raw account identifiers
+  from source excerpts.
 - The onboarding SQL enables RLS and requires account ownership and AAL2 for
   each profile operation. CI exercises owner, cross-account, and AAL1 access
   behavior against a disposable PostgreSQL instance.
@@ -82,9 +87,13 @@ Auth/PostgreSQL, and Plaid Sandbox. The manual tools do not require the server.
   a substitute for a production CSRF design. No production CORS, origin,
   cookie, or reverse-proxy policy has been reviewed.
 - Real credit-report ingestion and secure document handling are not
-  implemented. Do not add consumer document uploads until storage, transport,
-  access control, malware/content validation, deletion, logging, and incident
-  handling have been reviewed and tested.
+  implemented. The injected PDF/OCR interfaces are not secure upload or
+  parsing services. Do not add consumer document uploads until isolation,
+  storage, transport, access control, malware/content validation, deletion,
+  logging, resource-exhaustion defenses, and incident handling have been
+  reviewed and tested. See
+  [Credit report intelligence architecture](docs/CREDIT_REPORT_ARCHITECTURE.md)
+  and the [data dictionary](docs/CREDIT_REPORT_DATA_DICTIONARY.md).
 - Secret rotation, key management, provider due diligence, vendor contracts,
   data retention enforcement, verified account deletion, backup recovery,
   monitoring, incident response, and independent penetration testing remain

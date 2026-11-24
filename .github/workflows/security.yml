@@ -59,7 +59,8 @@ jobs:
           "$RUNNER_TEMP/app-env/bin/python" -m pip check
           "$RUNNER_TEMP/app-env/bin/python" -c "import fastapi, starlette; print('FastAPI:', fastapi.__version__, 'Starlette:', starlette.__version__)"
       - name: Run Python tests
-        run: "$RUNNER_TEMP/app-env/bin/python" -W error -m unittest discover -s tests -p 'test_*.py'
+        run: |
+          "$RUNNER_TEMP/app-env/bin/python" -W error -m unittest discover -s tests -p 'test_*.py'
       - name: Audit the installed application environment
         run: |
           python -m venv "$RUNNER_TEMP/audit-env"

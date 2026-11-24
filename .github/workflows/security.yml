@@ -59,7 +59,7 @@ jobs:
           "$RUNNER_TEMP/app-env/bin/python" -m pip check
           "$RUNNER_TEMP/app-env/bin/python" -c "import fastapi, starlette; print('FastAPI:', fastapi.__version__, 'Starlette:', starlette.__version__)"
       - name: Run Python tests
-        run: "$RUNNER_TEMP/app-env/bin/python -m unittest discover -s tests -p 'test_*.py'"
+        run: "$RUNNER_TEMP/app-env/bin/python" -W error -m unittest discover -s tests -p 'test_*.py'
       - name: Audit the installed application environment
         run: |
           python -m venv "$RUNNER_TEMP/audit-env"
@@ -147,6 +147,102 @@ jobs:
               RAISE EXCEPTION 'Owner and AAL2 policy is missing or incomplete';
             END IF;
           END $$;
+          SQL
+      - name: Exercise profile ownership and MFA isolation
+        run: |
+          psql -v ON_ERROR_STOP=1 <<'SQL'
+          INSERT INTO auth.users (id) VALUES
+            ('10000000-0000-0000-0000-000000000001'),
+            ('10000000-0000-0000-0000-000000000002');
+          INSERT INTO public.onboarding_profiles
+            (user_id, draft_disclosure_version, data_source, goal, monthly_budget, priority)
+          VALUES
+            ('10000000-0000-0000-0000-000000000001', 'preview-1', 'manual', 'general', 0, 'minimums'),
+            ('10000000-0000-0000-0000-000000000002', 'preview-1', 'manual', 'general', 0, 'minimums');
+
+          SET ROLE anon;
+          DO $$
+          BEGIN
+            BEGIN
+              PERFORM 1 FROM public.onboarding_profiles;
+              RAISE EXCEPTION 'Anonymous role can read onboarding profiles';
+            EXCEPTION WHEN insufficient_privilege THEN
+              NULL;
+            END;
+          END $$;
+          RESET ROLE;
+
+          SET ROLE authenticated;
+          SELECT set_config('request.jwt.claim.sub', '10000000-0000-0000-0000-000000000001', false);
+          SELECT set_config(
+            'request.jwt.claims',
+            '{"sub":"10000000-0000-0000-0000-000000000001","aal":"aal2"}',
+            false
+          );
+          DO $$
+          DECLARE
+            visible_profiles integer;
+            own_goal text;
+          BEGIN
+            SELECT count(*) INTO visible_profiles FROM public.onboarding_profiles;
+            IF visible_profiles <> 1 THEN
+              RAISE EXCEPTION 'AAL2 user can read another account profile';
+            END IF;
+
+            UPDATE public.onboarding_profiles
+            SET goal = 'report-accuracy'
+            WHERE user_id = '10000000-0000-0000-0000-000000000001';
+            IF NOT FOUND THEN
+              RAISE EXCEPTION 'AAL2 user cannot update their own profile';
+            END IF;
+
+            UPDATE public.onboarding_profiles
+            SET goal = 'payment-history'
+            WHERE user_id = '10000000-0000-0000-0000-000000000002';
+            IF FOUND THEN
+              RAISE EXCEPTION 'AAL2 user can update another account profile';
+            END IF;
+
+            SELECT goal INTO own_goal
+            FROM public.onboarding_profiles
+            WHERE user_id = '10000000-0000-0000-0000-000000000001';
+            IF own_goal <> 'report-accuracy' THEN
+              RAISE EXCEPTION 'Own profile update was not retained';
+            END IF;
+
+            BEGIN
+              INSERT INTO public.onboarding_profiles
+                (user_id, draft_disclosure_version, data_source, goal, monthly_budget, priority)
+              VALUES
+                ('10000000-0000-0000-0000-000000000002', 'preview-1', 'manual', 'general', 0, 'minimums');
+              RAISE EXCEPTION 'AAL2 user can insert another account profile';
+            EXCEPTION WHEN insufficient_privilege THEN
+              NULL;
+            END;
+          END $$;
+
+          SELECT set_config(
+            'request.jwt.claims',
+            '{"sub":"10000000-0000-0000-0000-000000000001","aal":"aal1"}',
+            false
+          );
+          DO $$
+          DECLARE
+            visible_profiles integer;
+          BEGIN
+            SELECT count(*) INTO visible_profiles FROM public.onboarding_profiles;
+            IF visible_profiles <> 0 THEN
+              RAISE EXCEPTION 'AAL1 user can read an onboarding profile';
+            END IF;
+
+            UPDATE public.onboarding_profiles
+            SET goal = 'general'
+            WHERE user_id = '10000000-0000-0000-0000-000000000001';
+            IF FOUND THEN
+              RAISE EXCEPTION 'AAL1 user can update an onboarding profile';
+            END IF;
+          END $$;
+          RESET ROLE;
           SQL
 
   codeql:

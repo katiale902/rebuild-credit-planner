@@ -4,14 +4,19 @@ import unittest
 from datetime import datetime, timezone
 
 import httpx
-from fastapi.testclient import TestClient
 
 from backend import create_app
 from backend_reports import build_reports
 
 
-class BackendTests(unittest.TestCase):
-    def setUp(self):
+class BackendTests(unittest.IsolatedAsyncioTestCase):
+    def asgi_client(self, app):
+        return httpx.AsyncClient(
+            transport=httpx.ASGITransport(app=app),
+            base_url="http://127.0.0.1:3000",
+        )
+
+    async def asyncSetUp(self):
         self.calls = []
         self.fail_disconnect = False
         self.pending = False
@@ -22,12 +27,11 @@ class BackendTests(unittest.TestCase):
             supabase_url="https://example.supabase.co", supabase_key="sb_publishable_test",
             plaid_transport=httpx.MockTransport(self.plaid),
         )
-        self.client = TestClient(self.app, base_url="http://127.0.0.1:3000")
-        self.addCleanup(self.client.close)
+        self.client = self.asgi_client(self.app)
         self.headers = {"X-Rebuild-Client": "sandbox"}
         self.post_headers = {**self.headers, "Origin": "http://127.0.0.1:3000"}
-        self.assertEqual(self.client.get("/api/status", headers=self.headers).json(),
-                         {"configured": True, "connected": False})
+        response = await self.client.get("/api/status", headers=self.headers)
+        self.assertEqual(response.json(), {"configured": True, "connected": False})
 
     def plaid(self, request):
         self.calls.append((str(request.url), json.loads(request.content)))
@@ -51,17 +55,23 @@ class BackendTests(unittest.TestCase):
         }
         return httpx.Response(200, json=replies[endpoint])
 
-    def post(self, path, body=None, headers=None):
-        return self.client.post(path, json=body or {}, headers=headers or self.post_headers)
+    async def asyncTearDown(self):
+        await self.client.aclose()
 
-    def connect(self):
-        return self.post("/api/exchange", {"publicToken": "public-sandbox-example"})
+    async def post(self, path, body=None, headers=None, client=None):
+        return await (client or self.client).post(
+            path, json=body or {}, headers=headers or self.post_headers
+        )
 
-    def test_sandbox_flow_and_pagination_do_not_expose_token(self):
-        self.assertEqual(self.post("/api/link-token").json()["linkToken"], "link-sandbox-test")
-        self.assertEqual(self.connect().status_code, 200)
+    async def connect(self, client=None):
+        return await self.post("/api/exchange", {"publicToken": "public-sandbox-example"}, client=client)
+
+    async def test_sandbox_flow_and_pagination_do_not_expose_token(self):
+        response = await self.post("/api/link-token")
+        self.assertEqual(response.json()["linkToken"], "link-sandbox-test")
+        self.assertEqual((await self.connect()).status_code, 200)
         self.pages = True
-        response = self.post("/api/report")
+        response = await self.post("/api/report")
         self.assertEqual(response.status_code, 200)
         self.assertNotIn("access-sandbox-test", response.text)
         self.assertEqual(response.json()["cards"][0]["utilization"], 50)
@@ -69,71 +79,113 @@ class BackendTests(unittest.TestCase):
         self.assertTrue(all(url.startswith("https://sandbox.plaid.com/") for url, _ in self.calls))
         offsets = [body["options"]["offset"] for url, body in self.calls if url.endswith("/transactions/get")]
         self.assertEqual(offsets, [0, 1])
-        self.assertEqual(self.post("/api/disconnect").json(), {"connected": False})
-        self.assertEqual(self.post("/api/report").status_code, 400)
+        self.assertEqual((await self.post("/api/disconnect")).json(), {"connected": False})
+        self.assertEqual((await self.post("/api/report")).status_code, 400)
 
-    def test_cross_origin_invalid_host_token_and_body_rejected(self):
-        self.assertEqual(self.post("/api/exchange", headers={**self.post_headers, "Origin": "https://example.com"}).status_code, 403)
-        self.assertEqual(self.client.get("/", headers={"Host": "evil.test:3000"}).status_code, 403)
-        self.assertEqual(self.post("/api/exchange", {"publicToken": "public-production-example"}).status_code, 400)
+    async def test_cross_origin_invalid_host_token_and_body_rejected(self):
+        response = await self.client.get("/api/status")
+        self.assertEqual(response.status_code, 403)
+        response = await self.client.post(
+            "/api/exchange",
+            json={"publicToken": "public-sandbox-example"},
+            headers={"Origin": "http://127.0.0.1:3000"},
+        )
+        self.assertEqual(response.status_code, 403)
+        response = await self.post(
+            "/api/exchange",
+            headers={**self.post_headers, "Origin": "https://example.com"},
+        )
+        self.assertEqual(response.status_code, 403)
+        response = await self.client.get("/", headers={"Host": "evil.test:3000"})
+        self.assertEqual(response.status_code, 403)
+        response = await self.post("/api/exchange", {"publicToken": "public-production-example"})
+        self.assertEqual(response.status_code, 400)
         headers = {**self.post_headers, "Content-Type": "application/json"}
-        self.assertEqual(self.client.post("/api/exchange", content="{" , headers=headers).status_code, 400)
-        self.assertEqual(self.client.post("/api/exchange", content="x" * 8193, headers=headers).status_code, 413)
+        response = await self.client.post("/api/exchange", content="{", headers=headers)
+        self.assertEqual(response.status_code, 400)
+        response = await self.client.post("/api/exchange", content="x" * 8193, headers=headers)
+        self.assertEqual(response.status_code, 413)
         self.assertEqual(self.calls, [])
 
-    def test_disconnect_failure_retains_connection(self):
-        self.connect()
+    async def test_disconnect_failure_retains_connection(self):
+        await self.connect()
         self.fail_disconnect = True
-        self.assertEqual(self.post("/api/disconnect").status_code, 502)
-        self.assertEqual(self.post("/api/report").status_code, 200)
+        self.assertEqual((await self.post("/api/disconnect")).status_code, 502)
+        self.assertEqual((await self.post("/api/report")).status_code, 200)
 
-    def test_unready_transactions_are_reported(self):
-        self.connect()
+    async def test_unready_transactions_are_reported(self):
+        await self.connect()
         self.pending = True
-        response = self.post("/api/report")
+        response = await self.post("/api/report")
         self.assertEqual(response.status_code, 502)
         self.assertIn("has not finished preparing", response.json()["error"])
 
-    def test_incomplete_pagination_returns_an_error(self):
-        self.connect()
+    async def test_incomplete_pagination_returns_an_error(self):
+        await self.connect()
         self.empty_page = True
-        response = self.post("/api/report")
+        response = await self.post("/api/report")
         self.assertEqual(response.status_code, 502)
         self.assertIn("incomplete transaction report", response.json()["error"])
 
-    def test_static_allowlist_and_headers(self):
-        response = self.client.get("/")
+    async def test_static_allowlist_and_headers(self):
+        response = await self.client.get("/")
         self.assertEqual(response.status_code, 200)
         self.assertIn("frame-ancestors 'none'", response.headers["content-security-policy"])
-        self.assertEqual(self.client.get("/.git/config").status_code, 404)
-        self.assertEqual(self.client.get("/backend.py").status_code, 404)
-        self.assertEqual(self.client.get("/onboarding.bundle.js").status_code, 200)
+        self.assertIn("object-src 'none'", response.headers["content-security-policy"])
+        self.assertEqual(response.headers["permissions-policy"], "camera=(), microphone=(), geolocation=()")
+        self.assertEqual(response.headers["x-content-type-options"], "nosniff")
+        response = await self.client.get("/.git/config")
+        self.assertEqual(response.status_code, 404)
+        response = await self.client.get("/backend.py")
+        self.assertEqual(response.status_code, 404)
+        response = await self.client.get("/onboarding.bundle.js")
+        self.assertEqual(response.status_code, 200)
+        response = await self.client.get("/api/onboarding-config", headers=self.headers)
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("object-src 'none'", response.headers["content-security-policy"])
 
-    def test_supabase_public_config(self):
-        result = self.client.get("/api/onboarding-config", headers=self.headers).json()
+    async def test_supabase_public_config(self):
+        response = await self.client.get("/api/onboarding-config", headers=self.headers)
+        result = response.json()
         self.assertEqual(result, {"configured": True, "url": "https://example.supabase.co",
                                   "key": "sb_publishable_test"})
         for url, key in [("https://example.supabase.co", "sb_secret_test"),
                          ("https://example.com", "sb_publishable_test"),
                          ("https://example.supabase.co", "x.@@@.x")]:
-            with TestClient(create_app(supabase_url=url, supabase_key=key),
-                            base_url="http://127.0.0.1:3000") as client:
-                self.assertEqual(client.get("/api/onboarding-config", headers=self.headers).json(),
-                                 {"configured": False})
+            async with self.asgi_client(create_app(supabase_url=url, supabase_key=key)) as client:
+                response = await client.get("/api/onboarding-config", headers=self.headers)
+                self.assertEqual(response.json(), {"configured": False})
         payload = base64.urlsafe_b64encode(b'{"role":"anon"}').decode().rstrip("=")
-        with TestClient(create_app(supabase_url="https://example.supabase.co", supabase_key=f"x.{payload}.y"),
-                        base_url="http://127.0.0.1:3000") as client:
-            self.assertTrue(client.get("/api/onboarding-config", headers=self.headers).json()["configured"])
+        async with self.asgi_client(create_app(
+            supabase_url="https://example.supabase.co", supabase_key=f"x.{payload}.y"
+        )) as client:
+            response = await client.get("/api/onboarding-config", headers=self.headers)
+            self.assertTrue(response.json()["configured"])
 
-    def test_missing_credentials_and_independent_sessions(self):
-        with TestClient(create_app(), base_url="http://127.0.0.1:3000") as other:
-            self.assertEqual(other.get("/api/status", headers=self.headers).json(),
-                             {"configured": False, "connected": False})
-            self.assertEqual(other.post("/api/link-token", json={}, headers=self.post_headers).status_code, 503)
-        self.connect()
+    async def test_missing_credentials_and_independent_sessions(self):
+        async with self.asgi_client(create_app()) as other:
+            response = await other.get("/api/status", headers=self.headers)
+            self.assertEqual(response.json(), {"configured": False, "connected": False})
+            response = await other.post("/api/link-token", json={}, headers=self.post_headers)
+            self.assertEqual(response.status_code, 503)
+        await self.connect()
         self.client.cookies.clear()
-        self.assertEqual(self.post("/api/report").status_code, 401)
-        self.assertFalse(self.client.get("/api/status", headers=self.headers).json()["connected"])
+        self.assertEqual((await self.post("/api/report")).status_code, 401)
+        response = await self.client.get("/api/status", headers=self.headers)
+        self.assertFalse(response.json()["connected"])
+
+    async def test_sandbox_connections_are_isolated_between_sessions(self):
+        async with self.asgi_client(self.app) as other:
+            response = await other.get("/api/status", headers=self.headers)
+            self.assertEqual(response.json(), {"configured": True, "connected": False})
+            self.assertEqual((await self.connect()).status_code, 200)
+            self.assertEqual((await self.post("/api/report", client=other)).status_code, 400)
+            response = await other.get("/api/status", headers=self.headers)
+            self.assertFalse(response.json()["connected"])
+            self.assertEqual((await self.post("/api/report")).status_code, 200)
+            self.assertEqual((await self.post("/api/disconnect", client=other)).json(),
+                             {"connected": False})
+            self.assertEqual((await self.post("/api/report")).status_code, 200)
 
 
 class ReportTests(unittest.TestCase):

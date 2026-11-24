@@ -34,7 +34,7 @@ CSP = ("default-src 'self'; script-src 'self' https://cdn.plaid.com; "
        "style-src 'self' 'unsafe-inline'; frame-src https://*.plaid.com; "
        "connect-src 'self' https://*.plaid.com https://*.supabase.co; "
        "img-src 'self' data: https://*.plaid.com; base-uri 'none'; "
-       "form-action 'self'; frame-ancestors 'none'")
+       "form-action 'self'; frame-ancestors 'none'; object-src 'none'")
 logger = logging.getLogger(__name__)
 
 
@@ -121,9 +121,9 @@ def create_app(client_id="", secret="", supabase_url="", supabase_key="", plaid_
         response.headers.update({
             "X-Content-Type-Options": "nosniff", "Referrer-Policy": "no-referrer",
             "X-Frame-Options": "DENY", "Cache-Control": "no-store",
+            "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
+            "Content-Security-Policy": CSP,
         })
-        if not request.url.path.startswith("/api/"):
-            response.headers["Content-Security-Policy"] = CSP
         return response
 
     @app.api_route("/{path:path}", methods=["GET", "POST", "PUT", "DELETE", "PATCH"])

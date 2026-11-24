@@ -3,7 +3,10 @@
 The `Security checks` GitHub Actions workflow runs the Node.js and Python test
 suites, dependency audits, PostgreSQL validation of `supabase/onboarding.sql`,
 and CodeQL analysis for JavaScript and Python. Dependency and SQL failures
-fail their jobs. CodeQL results are uploaded to GitHub code scanning.
+fail their jobs. The CodeQL job is configured to upload results, but GitHub
+code scanning must be enabled for the repository before those results can be
+uploaded. Code scanning is currently disabled for this repository, so the
+CodeQL jobs fail at result upload and there is no final alert set to review.
 
 ## Enable GitHub secret scanning
 
@@ -14,6 +17,11 @@ repository's plan supports them. Configure validity checks if available.
 Review alerts and revoke exposed credentials immediately; never print secret
 values in Actions logs. GitHub's built-in scanning is not a substitute for
 rotating a leaked credential.
+
+An administrator should also enable **Code scanning** in that settings area
+and rerun the `Security checks` workflow. Confirm successful analysis and
+review the resulting CodeQL alerts; a configured workflow alone does not
+verify that analysis results were accepted.
 
 Dependabot alerts and security updates can also be enabled from that settings
 page. Dependency audits run in Actions, but a passing audit is only a point-in-

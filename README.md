@@ -282,3 +282,7 @@ python -m unittest discover -s tests -p 'test_*.py'
 REBUILD is educational software, not a credit repair service or financial or
 legal advice. It cannot guarantee removal of accurate information, a credit
 score change, lending approval, or a particular recovery timeline.
+
+## Design standard
+
+See [DESIGN.md](DESIGN.md) and the [portfolio UI/UX workflow](.agents/skills/portfolio-ui-ux/SKILL.md).

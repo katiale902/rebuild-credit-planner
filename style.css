@@ -857,7 +857,7 @@ footer {
 /* Case file: evidence on the left, where the case stands on the right. */
 .case-section { margin: var(--section-gap) 0; }
 .case-section > h2 { margin: 0; font-size: clamp(36px, 4.6vw, 58px); line-height: 1.05; letter-spacing: -.04em; }
-.case-intro { max-width: 640px; margin: 14px 0 32px; color: var(--muted); font-size: 18px; }
+.case-intro { max-width: 640px; text-wrap: pretty; margin: 14px 0 32px; color: var(--muted); font-size: 18px; }
 .case-layout { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(300px, 1fr); gap: 44px 56px; align-items: start; }
 .case-layout > section { grid-column: 1; min-width: 0; }
 .case-layout > section h3 { margin: 0 0 16px; font-size: 22px; letter-spacing: -.02em; }

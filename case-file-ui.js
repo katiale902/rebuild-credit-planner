@@ -185,7 +185,7 @@
     window.print();
   });
 
-  $("intro").textContent = `In this fictional case, ${file.bureau} lists a ${file.amount} ${file.creditor} debt twice, under ${first.collector} and ${second.collector}. It could be one debt counted twice, or two real debts. Check the records before you dispute.`;
+  $("intro").textContent = `In this fictional case, ${file.bureau} shows a ${file.amount} ${file.creditor} debt under two collectors: ${first.collector} and ${second.collector}. It could be one debt counted twice, or two separate debts. Your records can show which.`;
   renderFacts();
   renderQuestions();
   renderResult();

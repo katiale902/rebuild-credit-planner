@@ -1,7 +1,8 @@
 # REBUILD
 
-A privacy-first credit recovery planner intended to help people understand
-their credit information, prioritize payments, and take practical next steps.
+**Build the case before you send the dispute.** REBUILD helps people compare a
+credit report with their own records and decide whether an error is worth
+disputing. It also includes a card payment planner. Privacy-first and test-only.
 
 **Status: test-only MVP. Not ready for real consumer data or production use.**
 The privacy and service disclosures are drafts, not legal terms. Financial
@@ -12,7 +13,7 @@ require further review.
 
 The dashboard uses a compact desktop sidebar and mobile bottom navigation:
 
-![Desktop dashboard with sidebar navigation and an example credit snapshot](assets/mvp-navigation.png)
+![Homepage with the headline Build the case before you send the dispute, beside two overlapping collection slips with different dates](assets/mvp-navigation.png)
 
 <img src="assets/mvp-mobile.png" alt="Mobile dashboard with bottom navigation" width="320">
 

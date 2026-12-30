@@ -333,7 +333,7 @@ function loadExample() {
     element.querySelector(".name").dispatchEvent(new Event("input", { bubbles: true }));
   });
   cardStatus.textContent = "Fictional example loaded. Change any number to see the result update.";
-  const planner = document.getElementById("card-planner");
+  const planner = document.getElementById("planner");
   planner.focus({ preventScroll: true });
   planner.scrollIntoView({ block: "start" });
 }

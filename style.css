@@ -58,7 +58,7 @@ a:focus-visible {
   outline-offset: 3px;
 }
 section[tabindex="-1"]:focus { outline: none; }
-#planner:focus-visible h1,
+#top:focus-visible h1,
 #insights:focus-visible h2,
 #case-file:focus-visible h2,
 #recovery-tools:focus-visible h2,
@@ -143,25 +143,20 @@ main {
 }
 
 .hero {
-  position: relative;
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(320px, 1fr);
   align-items: center;
-  overflow: hidden;
-  isolation: isolate;
-}
-
-.hero-content {
-  position: relative;
-  z-index: 1;
-  padding: 44px 0 48px;
+  gap: 48px;
+  padding: 72px 0 24px;
 }
 
 h1 {
   margin: 20px 0 15px;
   font-size: clamp(40px, 5.5vw, 70px);
   line-height: 1.06;
-  letter-spacing: -3.5px;
+  letter-spacing: -.045em;
   font-weight: 750;
+  text-wrap: balance;
 }
 
 h1 span { color: var(--green); }
@@ -255,41 +250,29 @@ h1 span { color: var(--green); }
   padding: 7px 0;
 }
 
-.hero-art {
+/* The sample case at a glance: one amount, two collectors, two dates. */
+.hero-slips { position: relative; min-height: 340px; }
+.slip {
   position: absolute;
-  inset: 0;
-  overflow: hidden;
-  pointer-events: none;
-  z-index: 0;
+  width: min(82%, 330px);
+  padding: 26px 28px;
+  border: 1px solid #d8cfba;
+  background: #fffdf7;
+  box-shadow: 0 18px 40px rgba(58, 48, 24, .13);
+  font-size: 14px;
+  color: #4b4a42;
 }
+.slip p { margin: 0; }
+.slip p:first-child { color: var(--ink); font-size: 16px; font-weight: 700; }
+.slip strong { display: block; margin: 18px 0 4px; padding-top: 18px; border-top: 1px dashed #cfc5ad; color: var(--ink); font-size: 44px; font-weight: 750; line-height: 1; letter-spacing: -.045em; }
+.slip mark { display: inline-block; margin-top: 6px; padding: 3px 6px; background: #ffd978; color: var(--ink); font-weight: 650; white-space: nowrap; }
+.slip-back { top: 0; left: 0; transform: rotate(-4deg); }
+.slip-front { right: 0; bottom: 0; transform: rotate(2.5deg); }
 
-.orb {
-  position: absolute;
-  border-radius: 50%;
-  filter: blur(1px);
-}
-
-.orb-one {
-  width: 680px;
-  height: 680px;
-  right: -200px;
-  top: 15px;
-  background: linear-gradient(135deg,
-    #c0dce0 0%, #e9f2f2 50%, #d7e3f3 100%);
-  box-shadow: inset 20px 30px 80px rgba(255,255,255,.8);
-}
-
-.orb-two {
-  width: 520px;
-  height: 520px;
-  right: 210px;
-  top: 135px;
-  background: linear-gradient(135deg,
-    #96b9c1, #e8f4f0 55%, #f5f9fa);
-  opacity: .75;
-}
+.panel-heading .quiet-button { min-height: 44px; margin: 0 0 20px; font-size: 14px; }
 
 .dashboard {
+  margin: var(--section-gap) 0;
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.18fr);
   gap: 22px;
@@ -872,8 +855,6 @@ footer {
 .footer-brand span { color: #6eac91; }
 
 /* Case file: evidence on the left, where the case stands on the right. */
-.hero-case { margin: 18px 0 0; font-size: 15px; }
-.hero-case a { display: inline-block; padding: 11px 0; color: #28643f; font-weight: 650; }
 .case-section { margin: var(--section-gap) 0; }
 .case-section > h2 { margin: 0; font-size: clamp(36px, 4.6vw, 58px); line-height: 1.05; letter-spacing: -.04em; }
 .case-intro { max-width: 640px; margin: 14px 0 32px; color: var(--muted); font-size: 18px; }
@@ -1083,10 +1064,9 @@ footer {
 .report-inquiry-bureau h4 { margin-top: 0; }
 
 @media (max-width: 950px) {
-  .dashboard { grid-template-columns: 1fr; }
+  .hero, .dashboard { grid-template-columns: minmax(0, 1fr); }
+  .hero-slips { max-width: 460px; width: 100%; }
   .insights-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
-  .orb-one { right: -350px; }
-  .orb-two { right: -120px; }
 }
 
 @media (max-width: 760px) {
@@ -1110,12 +1090,12 @@ footer {
   .header-inner { padding: 18px; }
   .brand { font-size: 19px; letter-spacing: 2px; }
   main { padding: 0 16px 65px; }
-  .hero-content { padding: 35px 0; }
-  h1 { font-size: 43px; letter-spacing: -2.2px; }
+  .hero { padding: 40px 0 0; gap: 36px; }
+  .hero-slips { min-height: 300px; }
+  .slip { padding: 20px 22px; }
+  h1 { font-size: 43px; }
   .hero-description { font-size: 15px; }
   .trust-row { font-size: 12px; gap: 4px 15px; }
-  .orb-one { width: 400px; height: 400px; right: -310px; top: 25px; }
-  .orb-two { width: 280px; height: 280px; right: -210px; top: 110px; }
   .panel { padding: 21px; border-radius: 20px; }
   .account-fields { grid-template-columns: 1fr 1fr; }
   .account-fields .field:first-child { grid-column: 1 / -1; }

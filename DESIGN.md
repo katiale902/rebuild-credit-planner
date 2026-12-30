@@ -14,9 +14,16 @@ Privacy-first credit recovery planning; calm, transparent and nonjudgmental. Cle
 - Motion: purposeful, restrained and optional; honor reduced-motion settings.
 - Imagery: use original or rights-cleared assets; avoid decorative filler and imitation of competitor designs.
 
+## Homepage
+
+The page leads with the case file, because checking evidence before a dispute is
+what separates REBUILD from payoff planners and dispute-letter tools. The hero
+shows the sample case itself (same amount, two collectors, two dates) instead of
+abstract decoration. The card planner follows as the second task.
+
 ## Planner
 
-The planner is the first task on the page and recalculates as people type;
+The planner recalculates as people type;
 there is no separate calculate step. The snapshot shows overall utilization
 once, as one large figure with a bar and a target marker. Red means above the
 chosen target and green means at or below it, always beside text that says so.

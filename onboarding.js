@@ -169,7 +169,7 @@ import { analyzeCards, makeRoadmap } from "./roadmap.js";
     show("profile");
     status.textContent = source === "sandbox"
       ? "Make sure a sandbox test card is connected before analyzing."
-      : "Enter card information in the planner below before analyzing.";
+      : "Enter card information in the card planner before analyzing.";
   });
 
   async function getCardAnalysis() {

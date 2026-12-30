@@ -11792,7 +11792,7 @@ ${suffix}`;
       event.preventDefault();
       source = new FormData(sections.source).get("source");
       show("profile");
-      status.textContent = source === "sandbox" ? "Make sure a sandbox test card is connected before analyzing." : "Enter card information in the planner below before analyzing.";
+      status.textContent = source === "sandbox" ? "Make sure a sandbox test card is connected before analyzing." : "Enter card information in the card planner before analyzing.";
     });
     async function getCardAnalysis() {
       let cards;

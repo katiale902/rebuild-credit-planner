@@ -8,8 +8,11 @@
   --green: #357b51;
   --green-soft: #e5f3e9;
   --danger: #a83434;
+  --section-gap: 64px;
   --shadow: 0 14px 48px rgba(32, 48, 67, .055);
 }
+
+@media (max-width: 600px) { :root { --section-gap: 44px; } }
 
 * { box-sizing: border-box; }
 
@@ -169,7 +172,7 @@ h1 span { color: var(--green); }
   font-size: 17px;
 }
 
-.onboarding-panel { margin: 70px 0; }
+.onboarding-panel { margin: var(--section-gap) 0; }
 .onboarding-panel > p { max-width: 760px; color: #5f6872; font-size: 14px; }
 .onboarding-panel .onboarding-warning {
   padding: 14px;
@@ -479,7 +482,7 @@ h1 span { color: var(--green); }
   color: #333b44;
 }
 
-.recovery-section { margin: 70px 0; }
+.recovery-section { margin: var(--section-gap) 0; }
 .tools-intro { max-width: 800px; color: #5f6872; font-size: 14px; }
 .print-action {
   margin: 24px 0;
@@ -748,7 +751,7 @@ h1 span { color: var(--green); }
   font-size: 13px;
 }
 
-.insights-section { margin-top: 75px; }
+.insights-section { margin: var(--section-gap) 0; }
 
 .insights-header {
   display: flex;
@@ -820,7 +823,7 @@ h1 span { color: var(--green); }
   display: flex;
   gap: 17px;
   max-width: 850px;
-  margin-top: 70px;
+  margin-top: var(--section-gap);
   padding: 25px;
   border-radius: 17px;
   background: #eef2f6;
@@ -871,10 +874,10 @@ footer {
 /* Case file: evidence on the left, where the case stands on the right. */
 .hero-case { margin: 18px 0 0; font-size: 15px; }
 .hero-case a { display: inline-block; padding: 11px 0; color: #28643f; font-weight: 650; }
-.case-section { margin: 96px 0; }
+.case-section { margin: var(--section-gap) 0; }
 .case-section > h2 { margin: 0; font-size: clamp(36px, 4.6vw, 58px); line-height: 1.05; letter-spacing: -.04em; }
-.case-intro { max-width: 640px; margin: 18px 0 40px; color: var(--muted); font-size: 18px; }
-.case-layout { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(300px, 1fr); gap: 56px; align-items: start; }
+.case-intro { max-width: 640px; margin: 14px 0 32px; color: var(--muted); font-size: 18px; }
+.case-layout { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(300px, 1fr); gap: 44px 56px; align-items: start; }
 .case-layout > section { grid-column: 1; min-width: 0; }
 .case-layout > section h3 { margin: 0 0 16px; font-size: 22px; letter-spacing: -.02em; }
 .case-layout > section > p { max-width: 600px; margin: 0 0 16px; color: var(--muted); font-size: 15px; }
@@ -929,7 +932,6 @@ footer {
   .case-result { grid-column: 1; grid-row: auto; position: static; max-height: none; }
 }
 @media (max-width: 600px) {
-  .case-section { margin: 64px 0; }
   .case-intro { font-size: 16px; }
   .case-facts { font-size: 13px; }
   .case-facts thead th { font-size: 13px; }
@@ -940,7 +942,7 @@ footer {
 }
 
 .credit-report-section {
-  margin: 70px 0;
+  margin: var(--section-gap) 0;
   scroll-margin-top: 20px;
 }
 
@@ -1130,8 +1132,7 @@ footer {
   .report-subsection,
   .report-finding { padding: 14px; }
   .report-table { min-width: 860px; }
-  .insights-section { margin-top: 50px; }
-  .education-note { margin-top: 50px; padding: 18px; }
+  .education-note { padding: 18px; }
   footer { padding: 24px 18px; }
 }
 
@@ -1150,7 +1151,7 @@ footer {
 }
 
 /* Debt freedom — scoped colors, no animation or pressure-based streaks. */
-.quest-section { margin: 32px 0; }
+.quest-section { margin: var(--section-gap) 0; }
 .quest-section:focus-visible h2 { text-decoration: underline; }
 .quest-intro { display: flex; justify-content: space-between; align-items: start; flex-wrap: wrap; gap: 12px; }
 .quest-intro h2, .quest-intro p { margin: 0 0 8px; }

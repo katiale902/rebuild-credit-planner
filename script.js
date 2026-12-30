@@ -7,6 +7,7 @@
 
 const cardList = document.getElementById("card-list");
 const breakdown = document.getElementById("card-breakdown");
+const insights = document.getElementById("insights");
 const error = document.getElementById("error");
 
 const overall = document.getElementById("overall-utilization");
@@ -51,10 +52,8 @@ function resetResults() {
   paymentOutput.textContent = "—";
   explanation.textContent =
     "Enter a balance and limit to see your payment target.";
-  const empty = document.createElement("p");
-  empty.className = "empty-state";
-  empty.textContent = "Each card you add appears here with the payment that would bring it to your target.";
-  breakdown.replaceChildren(empty);
+  breakdown.replaceChildren();
+  insights.hidden = true;
   clearTimeout(announceTimer);
   announcement.textContent = "";
 }
@@ -301,6 +300,7 @@ function updateSnapshot() {
       `${target}%. No additional payment is needed to meet ` +
       `this mathematical target.`;
 
+  insights.hidden = false;
   breakdown.replaceChildren(...cards.slice()
     .sort((a, b) => b.utilization - a.utilization)
     .map(makeInsight));

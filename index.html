@@ -397,6 +397,7 @@
           <li><a href="#tool-profile">I'm not sure where to start</a></li>
           <li><a href="#tool-optimizer">Decide how to pay down cards</a></li>
           <li><a href="#tool-compare">Compare payoff orders</a></li>
+          <li><a href="#tool-income">Earn extra to pay off debt</a></li>
           <li><a href="#tool-timeline">Estimate a utilization timeline</a></li>
           <li><a href="#tool-connected">Explore connected-card reports (sandbox)</a></li>
           <li><a href="#tool-bureau">Compare my credit reports</a></li>
@@ -449,6 +450,38 @@
             <button type="submit">Compare orders</button>
             <div class="tool-result" aria-live="polite"></div>
           </form>
+        </details>
+
+        <details class="tool-card" id="tool-income">
+          <summary>Extra Income Plan</summary>
+          <p>See what a side job or extra shifts could do for your cards. Uses each card's APR and minimum payment.</p>
+          <form id="income-form">
+            <label>What you can pay toward cards each month now ($)
+              <input name="budget" type="number" min="0" step="0.01" required>
+            </label>
+            <label>Extra take-home pay you'd put toward cards each month ($)
+              <input name="extra" type="number" min="0.01" step="0.01" required>
+            </label>
+            <button type="submit">Show the difference</button>
+            <div class="tool-result" aria-live="polite"></div>
+          </form>
+          <h4>Jobs outside finance to look into</h4>
+          <p>Expect a background check for all of these. Pay, training and rules vary by employer and state.</p>
+          <ul class="job-list">
+            <li><strong>Home care aide</strong> Helping older or disabled people at home</li>
+            <li><strong>School support</strong> Cafeteria, custodian, classroom aide or bus driver</li>
+            <li><strong>Child care worker</strong> Day care or after-school programs</li>
+            <li><strong>Security guard</strong> Often evenings or weekends; many states require a license</li>
+            <li><strong>Rideshare driver</strong> Flexible hours; subtract gas, wear and taxes from what you earn</li>
+          </ul>
+          <p><a href="https://www.careeronestop.org/" target="_blank" rel="noopener noreferrer">Search openings on CareerOneStop, from the U.S. Department of Labor ↗</a></p>
+          <h4>Before you agree to a background check</h4>
+          <ul>
+            <li>It can include your credit history. <a href="#case-file">Check your report for errors</a> before you apply.</li>
+            <li>The employer runs it, and needs your written permission first. REBUILD never runs one or shares your debt.</li>
+            <li>Never pay to get a job. Someone who asks for your Social Security number before an interview is probably a scammer.</li>
+          </ul>
+          <p><a href="https://consumer.ftc.gov/articles/employer-background-checks-and-your-rights" target="_blank" rel="noopener noreferrer">Your background check rights, from the FTC ↗</a><br><a href="https://consumer.ftc.gov/articles/job-scams" target="_blank" rel="noopener noreferrer">How to spot job scams, from the FTC ↗</a></p>
         </details>
 
         <details class="tool-card" id="tool-optimizer">

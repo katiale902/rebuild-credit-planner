@@ -553,6 +553,11 @@ h1 span { color: var(--green); }
 .tool-card summary:hover { color: #245c3b; }
 .tool-card p { color: #5f6872; font-size: 13px; }
 .tool-card form { display: grid; gap: 12px; }
+.tool-card h4 { margin: 26px 0 0; font-size: 15px; }
+.tool-card ul { display: grid; gap: 10px; margin: 12px 0; padding-left: 18px; color: #4b555f; font-size: 13px; }
+.tool-card .job-list { gap: 0; padding: 0; list-style: none; }
+.job-list li { padding: 10px 0; border-bottom: 1px solid var(--line); }
+.job-list strong { display: block; color: var(--ink); font-size: 14px; }
 .tool-card label:not(.check) { display: grid; gap: 5px; font-size: 13px; font-weight: 650; }
 .tool-card input:not([type="checkbox"]),
 .tool-card select,

@@ -175,6 +175,10 @@ The current manual, educational toolkit includes:
 - A credit recovery timeline and utilization optimizer.
 - A payoff order comparison (highest APR, smallest balance, or highest
   utilization first) showing months and modeled interest.
+- An extra income plan showing how added take-home pay changes payoff time, with
+  job types outside finance that usually involve a background check. It has no
+  live listings, does not run background checks, and shares nothing with
+  employers.
 - Negative-account guidance and manual bureau comparisons.
 - Collection resolution and identity-theft recovery guidance.
 - Application readiness and credit-profile strength reviews.

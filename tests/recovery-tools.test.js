@@ -121,3 +121,19 @@ test("direct tool links open their details", () => {
   app.windowListeners.hashchange();
   assert.equal(tool.open, true);
 });
+
+test("extra income shows the time and interest difference", () => {
+  const app = setup([{ name: "Card", balance: 1000, limit: 2000 }]);
+  const result = app.run("income-form", { budget: "100", extra: "100" });
+  assert.match(result, /Now: 10 months/);
+  assert.match(result, /extra a month: 5 months/);
+  assert.match(result, /5 months sooner/);
+  assert.match(result, /not a promise of a job/);
+});
+
+test("extra income reports when minimums become affordable, or still are not", () => {
+  const app = setup([{ name: "Card", balance: 1000, limit: 2000, minimumText: "100" }]);
+  assert.match(app.run("income-form", { budget: "50", extra: "60" }), /would cover your minimums/);
+  assert.match(app.run("income-form", { budget: "0", extra: "20" }), /Even with .* does not cover/);
+  assert.match(app.run("income-form", { budget: "50", extra: "0" }), /greater than zero/);
+});

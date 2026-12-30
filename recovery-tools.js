@@ -152,6 +152,26 @@ registerTool("compare-form", data => {
   return `Time to pay every card to zero:\n${sorted.map(plan => `• ${names[plan.order]}: ${months(plan.months)}, ${money(plan.totalInterest)} interest`).join("\n")}\n\n${summary}\n\nEvery order pays the entered minimums first, then puts the rest toward one card at a time. It assumes fixed APRs and minimums, month-end payments, and no new purchases or fees. Actual results vary, and this does not predict a score change.`;
 });
 
+registerTool("income-form", data => {
+  const budget = amount(data, "budget");
+  const extra = amount(data, "extra");
+  if (budget === null || extra === null || extra <= 0) return "Enter what you pay now and an extra amount greater than zero, each no more than $1 billion.";
+  const result = plannerCards();
+  if (result.error) return result.error;
+  if (result.cards.every(card => card.balance === 0)) return "These cards have no balance to pay off.";
+  const payoff = total => estimatePaymentPlan(result.cards, total, 0, 1200, "apr");
+  const now = payoff(budget);
+  const more = payoff(budget + extra);
+  const months = count => `${count.toLocaleString("en-US")} month${count === 1 ? "" : "s"}`;
+  const notes = "This pays minimums first, then the highest APR. It assumes the extra pay arrives every month, fixed APRs and minimums, and no new purchases or fees. Use take-home pay, after taxes and work costs. This is not a promise of a job, earnings or a score change.";
+  if (more.status === "minimums") return `Even with ${money(extra)} extra, the budget does not cover the entered minimums (estimated ${money(more.minimumTotal)}). Contact your creditors about hardship options before relying on extra work alone.`;
+  if (more.status !== "reached") return "Even with the extra pay, this budget does not pay the cards off within 1,200 months. Contact your creditors about hardship options.";
+  const after = `With ${money(extra)} extra a month: ${months(more.months)}, ${money(more.totalInterest)} interest`;
+  if (now.status === "minimums") return `Now: your budget does not cover the entered minimums (estimated ${money(now.minimumTotal)})\n${after}\n\nThe extra pay would cover your minimums and pay the cards off.\n\n${notes}`;
+  if (now.status !== "reached") return `Now: this budget does not pay the cards off within 1,200 months\n${after}\n\n${notes}`;
+  return `Now: ${months(now.months)}, ${money(now.totalInterest)} interest\n${after}\n\nThat is ${months(now.months - more.months)} sooner and ${money(now.totalInterest - more.totalInterest)} less in modeled interest.\n\n${notes}`;
+});
+
 registerTool("goodwill-form", data => {
   const creditor = data.get("creditor").trim();
   const context = data.get("context").trim();
@@ -186,7 +206,7 @@ registerTool("guardian-form", data => {
 });
 
 function clearPlannerToolResults() {
-  ["timeline-form", "optimizer-form", "compare-form"].forEach(id => {
+  ["timeline-form", "optimizer-form", "compare-form", "income-form"].forEach(id => {
     showResult(document.getElementById(id), "");
   });
 }

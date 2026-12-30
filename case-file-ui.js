@@ -52,8 +52,9 @@
       const row = node(body, "tr", undefined, `case-${fact.result}`);
       const label = node(row, "th", fact.label);
       label.scope = "row";
-      node(label, "small", fact.result === "same" ? "Same" : fact.result === "different" ? "Different" : "Missing");
-      fact.values.forEach(text => node(row, "td", text));
+      // Sighted readers get the highlight; screen readers get the word.
+      if (fact.result === "different") node(label, "span", " (different)", "visually-hidden");
+      fact.values.forEach(text => node(node(row, "td"), fact.result === "different" ? "mark" : "span", text));
     }
     const sources = $("sources");
     for (const fact of file.facts) {

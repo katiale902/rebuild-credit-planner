@@ -879,8 +879,7 @@ footer {
 .case-facts thead td { border-bottom: 2px solid var(--ink); }
 .case-facts small { display: block; color: var(--muted); font-size: 12px; font-weight: 500; }
 .case-facts tbody th { width: 30%; font-weight: 650; }
-.case-different small { color: #8b5a12; font-weight: 700; }
-.case-different td { background: linear-gradient(#ffe9b8, #ffe9b8) 0 100% / calc(100% - 12px) 3px no-repeat; }
+.case-facts mark { margin-left: -7px; padding: 3px 7px; background: #ffd978; color: var(--ink); font-weight: 650; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 .case-sources { margin-top: 12px; }
 .case-sources ul { padding-left: 18px; color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
 .case-section summary { padding: 12px 0; cursor: pointer; color: #28643f; font-size: 14px; font-weight: 650; }

@@ -28,7 +28,9 @@ preview sits after the toolkit, because the planner does not need an account.
 Report evidence comes first, the person's own records second, and the result
 third; on wide screens the result stays beside the questions. The verdict is the
 focal point. Amber means needs proof, green means ready and blue means looks
-accurate, always with the words. "Looks accurate" gets the same weight as "Ready
+accurate, always with the words. In the
+comparison table only differing values are highlighted, with no visible label;
+screen readers hear "different". "Looks accurate" gets the same weight as "Ready
 to dispute", because advising against a dispute is a useful outcome.
 
 ## Debt freedom

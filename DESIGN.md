@@ -14,6 +14,15 @@ Privacy-first credit recovery planning; calm, transparent and nonjudgmental. Cle
 - Motion: purposeful, restrained and optional; honor reduced-motion settings.
 - Imagery: use original or rights-cleared assets; avoid decorative filler and imitation of competitor designs.
 
+## Planner
+
+The planner is the first task on the page and recalculates as people type;
+there is no separate calculate step. The snapshot shows overall utilization
+once, as one large figure with a bar and a target marker. Red means above the
+chosen target and green means at or below it, always beside text that says so.
+Incomplete cards are named and left out of the totals. The optional account
+preview sits after the toolkit, because the planner does not need an account.
+
 ## Debt freedom
 
 The new section preserves the existing REBUILD navigation and panel style.

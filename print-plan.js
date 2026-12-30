@@ -4,7 +4,8 @@ document.getElementById("print-plan").addEventListener("click", () => {
   const results = [...document.querySelectorAll(".tool-card")]
     .map(card => ({
       title: card.querySelector("summary").textContent.trim(),
-      text: card.querySelector(".tool-result").textContent.trim()
+      // Connected Card Reports has no .tool-result, and is not part of the printout.
+      text: card.querySelector(".tool-result")?.textContent.trim() || ""
     }))
     .filter(result => result.text);
   const disputeEntries = [...document.querySelectorAll("#dispute-entries .dispute-entry")];
@@ -18,7 +19,7 @@ document.getElementById("print-plan").addEventListener("click", () => {
   }
   const hasSnapshot = overall.textContent !== "—";
   if (!hasSnapshot && !results.length) {
-    status.textContent = "Calculate a card snapshot or generate a toolkit result before printing.";
+    status.textContent = "Add a card balance and limit or generate a toolkit result, before printing.";
     return;
   }
   printable.replaceChildren();

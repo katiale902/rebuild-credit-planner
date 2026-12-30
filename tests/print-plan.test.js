@@ -24,7 +24,10 @@ function setup(snapshot, results) {
       },
       querySelectorAll(selector) {
         return selector === "#dispute-entries .dispute-entry" ? [] : results.map(result => ({
-          querySelector(query) { return { textContent: query === "summary" ? result.title : result.text }; }
+          querySelector(query) {
+            if (query !== "summary" && result.text === undefined) return null;
+            return { textContent: query === "summary" ? result.title : result.text };
+          }
         }));
       },
       createElement: element,
@@ -58,4 +61,10 @@ test("printable plan includes snapshot and generated checklist, not empty result
   assert.match(sections[0].children[1].textContent, /50%/);
   assert.match(sections[1].children[1].textContent, /Review due dates/);
   assert.equal(app.classes.has("printing-plan"), true);
+});
+
+test("a toolkit card without a result area does not stop printing", () => {
+  const app = setup(true, [{ title: "Connected Card Reports" }, { title: "Timeline", text: "3 months" }]);
+  app.click();
+  assert.equal(app.printed(), true);
 });

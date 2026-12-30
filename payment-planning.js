@@ -1,4 +1,10 @@
-function estimatePaymentPlan(cards, monthlyBudget, target, maxMonths = 1200) {
+const paymentOrders = {
+  utilization: (a, b) => b.balance / b.limit - a.balance / a.limit,
+  apr: (a, b) => b.apr - a.apr,
+  balance: (a, b) => a.balance - b.balance
+};
+
+function estimatePaymentPlan(cards, monthlyBudget, target, maxMonths = 1200, order = "utilization") {
   const amounts = cards.map(card => ({
     name: card.name,
     balance: Math.round(card.balance * 100),
@@ -33,9 +39,9 @@ function estimatePaymentPlan(cards, monthlyBudget, target, maxMonths = 1200) {
       amounts[index].balance -= value;
       remaining -= value;
     });
-    const order = amounts.map((card, index) => ({ card, index }))
-      .sort((a, b) => b.card.balance / b.card.limit - a.card.balance / a.card.limit);
-    for (const { card, index } of order) {
+    const ranked = amounts.map((card, index) => ({ card, index }))
+      .sort((a, b) => paymentOrders[order](a.card, b.card));
+    for (const { card, index } of ranked) {
       const extra = Math.min(remaining, card.balance);
       card.balance -= extra;
       payments[index] += extra;
@@ -60,6 +66,13 @@ function estimatePaymentPlan(cards, monthlyBudget, target, maxMonths = 1200) {
   return { status: "horizon", months: maxMonths, firstMonth };
 }
 
+// Months and modeled interest to pay every card to zero, for each order.
+function comparePayoffOrders(cards, monthlyBudget) {
+  return Object.keys(paymentOrders).map(order => ({
+    order, ...estimatePaymentPlan(cards, monthlyBudget, 0, 1200, order)
+  }));
+}
+
 if (typeof module !== "undefined" && module.exports) {
-  module.exports = { estimatePaymentPlan };
+  module.exports = { estimatePaymentPlan, comparePayoffOrders };
 }

@@ -127,6 +127,31 @@ registerTool("optimizer-form", data => {
   return `Estimated first-month allocation:\n${allocations.join("\n")}${unused ? `\nUnallocated: ${money(unused)}.` : ""}\nEstimated interest added: ${money(interest)}.\n\nThis scenario pays entered minimums first, then allocates extra to the highest remaining utilization. It assumes monthly interest of APR divided by 12 and a month-end payment. Actual minimums and interest vary; fees, new purchases and different APRs are excluded. This does not predict a score change or minimize interest.`;
 });
 
+registerTool("compare-form", data => {
+  const budget = amount(data, "budget");
+  if (budget === null || budget <= 0) return "Enter an amount greater than zero and no more than $1 billion.";
+  const result = plannerCards();
+  if (result.error) return result.error;
+  if (result.cards.every(card => card.balance === 0)) return "These cards have no balance to pay off.";
+  const plans = comparePayoffOrders(result.cards, budget);
+  const short = plans.find(plan => plan.status === "minimums");
+  if (short) return `The budget does not cover the entered minimums in month ${short.month} (estimated ${money(short.minimumTotal)}). Review your amounts and contact creditors about options if necessary.`;
+  if (plans.some(plan => plan.status !== "reached")) return "At this budget, at least one order does not pay the cards off within 1,200 months. Try a higher amount, or consider contacting your creditors.";
+  const names = {
+    apr: "Highest APR first",
+    balance: "Smallest balance first",
+    utilization: "Highest utilization first"
+  };
+  const months = count => `${count.toLocaleString("en-US")} month${count === 1 ? "" : "s"}`;
+  const sorted = plans.slice().sort((a, b) => a.totalInterest - b.totalInterest);
+  const gap = sorted.at(-1).totalInterest - sorted[0].totalInterest;
+  const lowest = sorted.filter(plan => plan.totalInterest === sorted[0].totalInterest).map(plan => names[plan.order]);
+  const summary = gap === 0
+    ? "All three orders cost the same modeled interest here, so choose the one you find easiest to keep up."
+    : `Lowest modeled interest: ${lowest.join(" and ")}. The most expensive order adds ${money(gap)}.`;
+  return `Time to pay every card to zero:\n${sorted.map(plan => `• ${names[plan.order]}: ${months(plan.months)}, ${money(plan.totalInterest)} interest`).join("\n")}\n\n${summary}\n\nEvery order pays the entered minimums first, then puts the rest toward one card at a time. It assumes fixed APRs and minimums, month-end payments, and no new purchases or fees. Actual results vary, and this does not predict a score change.`;
+});
+
 registerTool("goodwill-form", data => {
   const creditor = data.get("creditor").trim();
   const context = data.get("context").trim();
@@ -161,7 +186,7 @@ registerTool("guardian-form", data => {
 });
 
 function clearPlannerToolResults() {
-  ["timeline-form", "optimizer-form"].forEach(id => {
+  ["timeline-form", "optimizer-form", "compare-form"].forEach(id => {
     showResult(document.getElementById(id), "");
   });
 }

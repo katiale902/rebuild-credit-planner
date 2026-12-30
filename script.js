@@ -10,8 +10,12 @@ const breakdown = document.getElementById("card-breakdown");
 const error = document.getElementById("error");
 
 const overall = document.getElementById("overall-utilization");
-const ringNumber = document.getElementById("ring-number");
-const ring = document.getElementById("utilization-ring");
+const caption = document.getElementById("utilization-caption");
+const targetMarker = document.getElementById("target-marker");
+const targetLabel = document.getElementById("target-label");
+const announcement = document.getElementById("snapshot-announcement");
+const cardStatus = document.getElementById("card-status");
+const undoRemove = document.getElementById("undo-remove");
 const progress = document.getElementById("overall-progress");
 const totalBalanceOutput = document.getElementById("total-balance");
 const totalLimitOutput = document.getElementById("total-limit");
@@ -20,24 +24,39 @@ const explanation = document.getElementById("explanation");
 
 let nextId = 1;
 let target = 30;
+let removed = null;
+let announceTimer;
 
 const money = value => value.toLocaleString("en-US", {
   style: "currency",
   currency: "USD"
 });
 
+const paymentTo = (balance, limit) =>
+  Math.ceil(Math.max(0, balance - limit * target / 100) * 100 - 0.000001) / 100;
+
+function announce(text) {
+  clearTimeout(announceTimer);
+  announceTimer = setTimeout(() => { announcement.textContent = text; }, 900);
+}
+
 function resetResults() {
   overall.textContent = "—";
-  ringNumber.textContent = "—";
-  ring.style.background = "#e3eae5";
-  ring.setAttribute("aria-label", "Utilization chart awaiting calculation");
+  overall.classList.add("empty");
+  caption.textContent = "Overall utilization";
   progress.style.width = "0%";
+  progress.classList.remove("over");
   totalBalanceOutput.textContent = "—";
   totalLimitOutput.textContent = "—";
   paymentOutput.textContent = "—";
   explanation.textContent =
-    "Add your cards and calculate to see your payment target.";
-  breakdown.replaceChildren();
+    "Enter a balance and limit to see your payment target.";
+  const empty = document.createElement("p");
+  empty.className = "empty-state";
+  empty.textContent = "Each card you add appears here with the payment that would bring it to your target.";
+  breakdown.replaceChildren(empty);
+  clearTimeout(announceTimer);
+  announcement.textContent = "";
 }
 
 function makeInput(labelText, type, className, placeholder, id) {
@@ -130,47 +149,52 @@ function addCard() {
   remove.setAttribute("aria-label", `Remove card ${id}`);
 
   remove.addEventListener("click", () => {
+    removed = { card, next: card.nextElementSibling };
     card.remove();
-    resetResults();
-    error.textContent = "";
-    document.getElementById("add-card").focus();
+    updateSnapshot();
+    cardStatus.textContent = `${title.textContent} removed.`;
+    undoRemove.hidden = false;
+    undoRemove.focus();
   });
 
   card.append(summary, fields, remove);
   cardList.append(card);
 
   card.addEventListener("input", () => {
-    const name = card.querySelector(".name").value.trim();
-    const balanceText = card.querySelector(".balance").value;
-    const limitText = card.querySelector(".limit").value;
-
-    title.textContent = name || `Card ${id}`;
-
-    const b = Number(balanceText);
-    const l = Number(limitText);
-
-    if (
-      balanceText !== "" &&
-      limitText !== "" &&
-      Number.isFinite(b) &&
-      Number.isFinite(l) &&
-      b >= 0 && l > 0
-    ) {
-      const percent = b / l * 100;
-      badge.textContent = percent.toFixed(1) + "%";
-      badge.classList.toggle("high", percent > 30);
-      detail.textContent = `${money(b)} of ${money(l)}`;
-    } else {
-      badge.textContent = "—";
-      badge.classList.remove("high");
-      detail.textContent = "Enter balance and limit";
-    }
-
-    resetResults();
-    error.textContent = "";
+    title.textContent = card.querySelector(".name").value.trim() || `Card ${id}`;
+    remove.setAttribute("aria-label", `Remove ${title.textContent}`);
+    updateSnapshot();
   });
 }
 
+function readCard(element) {
+  const name = element.querySelector(".account-name").textContent;
+  const balanceText = element.querySelector(".balance").value.trim();
+  const limitText = element.querySelector(".limit").value.trim();
+  const balance = Number(balanceText);
+  const limit = Number(limitText);
+  const valid = balanceText !== "" && limitText !== "" &&
+    Number.isFinite(balance) && Number.isFinite(limit) &&
+    balance >= 0 && limit > 0;
+  const started = ["name", "balance", "limit", "apr", "minimum"].some(field => {
+    const input = element.querySelector(`.${field}`);
+    return input.value !== "" || input.validity.badInput;
+  });
+
+  return {
+    element,
+    name,
+    balance,
+    limit,
+    valid,
+    started,
+    aprText: element.querySelector(".apr").value.trim(),
+    minimumText: element.querySelector(".minimum").value.trim(),
+    utilization: valid ? balance / limit * 100 : 0
+  };
+}
+
+// Strict: the payment tools need every card to be complete.
 function readCards() {
   const elements = [...cardList.querySelectorAll(".account-card")];
 
@@ -178,35 +202,22 @@ function readCards() {
     throw new Error("Add at least one card.");
   }
 
-  return elements.map((element, index) => {
-    const name = element.querySelector(".name").value.trim()
-      || `Card ${index + 1}`;
-    const balanceText = element.querySelector(".balance").value.trim();
-    const limitText = element.querySelector(".limit").value.trim();
-
-    const balance = Number(balanceText);
-    const limit = Number(limitText);
-
-    if (
-      balanceText === "" ||
-      limitText === "" ||
-      !Number.isFinite(balance) ||
-      !Number.isFinite(limit) ||
-      balance < 0 ||
-      limit <= 0
-    ) {
-      throw new Error(`Enter valid amounts for ${name}.`);
+  return elements.map(element => {
+    const card = readCard(element);
+    if (!card.valid) {
+      throw new Error(`Enter valid amounts for ${card.name}.`);
     }
-
-    return {
-      name,
-      balance,
-      limit,
-      aprText: element.querySelector(".apr").value.trim(),
-      minimumText: element.querySelector(".minimum").value.trim(),
-      utilization: balance / limit * 100
-    };
+    return card;
   });
+}
+
+function updateCardSummary(card) {
+  const badge = card.element.querySelector(".util-badge");
+  badge.textContent = card.valid ? card.utilization.toFixed(1) + "%" : "—";
+  badge.classList.toggle("high", card.valid && card.utilization > target);
+  card.element.querySelector(".account-detail").textContent = card.valid
+    ? `${money(card.balance)} of ${money(card.limit)}`
+    : "Enter balance and limit";
 }
 
 function makeInsight(card) {
@@ -228,9 +239,7 @@ function makeInsight(card) {
   fill.className = "insight-fill";
   fill.style.width = Math.min(card.utilization, 100) + "%";
 
-  if (card.utilization > 30) {
-    fill.style.background = "#bc6b62";
-  }
+  fill.classList.toggle("over", card.utilization > target);
 
   track.append(fill);
 
@@ -238,64 +247,115 @@ function makeInsight(card) {
   detail.textContent =
     `${money(card.balance)} balance / ${money(card.limit)} limit`;
 
-  article.append(title, value, track, detail);
+  const payment = paymentTo(card.balance, card.limit);
+  const action = document.createElement("p");
+  action.className = "insight-action";
+  action.textContent = payment > 0
+    ? `Pay ${money(payment)} to bring this card to ${target}%`
+    : `At or below your ${target}% target`;
+
+  article.append(title, value, track, detail, action);
   return article;
 }
 
-function calculate() {
-  try {
-    const cards = readCards();
+// Recalculates on every change. Cards missing a balance or limit are left out
+// of the totals and named, so a half-typed card never hides the others.
+function updateSnapshot() {
+  const all = [...cardList.querySelectorAll(".account-card")].map(readCard);
+  all.forEach(updateCardSummary);
+  targetMarker.style.left = target + "%";
+  targetLabel.textContent = `Your target: ${target}%`;
 
-    const balance = cards.reduce((sum, c) => sum + c.balance, 0);
-    const limit = cards.reduce((sum, c) => sum + c.limit, 0);
-    const utilization = balance / limit * 100;
+  const skipped = all.filter(card => !card.valid && card.started);
+  error.textContent = skipped.length
+    ? `Not counted yet: ${skipped.map(card => card.name).join(", ")}. Enter a balance of 0 or more and a limit above 0.`
+    : "";
 
-    const rawPayment = Math.max(0, balance - limit * target / 100);
-    const payment = Math.ceil(rawPayment * 100 - 0.000001) / 100;
-
-    overall.textContent = utilization.toFixed(1) + "%";
-    ringNumber.textContent = Math.round(utilization) + "%";
-
-    const displayPercent = Math.min(utilization, 100);
-    ring.style.background =
-      `conic-gradient(#398b53 0% ${displayPercent}%, ` +
-      `#e3eae5 ${displayPercent}% 100%)`;
-
-    ring.setAttribute(
-      "aria-label",
-      `Overall credit utilization ${utilization.toFixed(1)} percent`
-    );
-
-    progress.style.width = displayPercent + "%";
-
-    totalBalanceOutput.textContent = money(balance);
-    totalLimitOutput.textContent = money(limit);
-    paymentOutput.textContent = money(payment);
-
-    explanation.textContent = payment > 0
-      ? `Reducing your combined balances by ${money(payment)} ` +
-        `would bring overall utilization to ${target}% or lower, ` +
-        `assuming no other changes.`
-      : `Your combined utilization is already at or below ` +
-        `${target}%. No additional payment is needed to meet ` +
-        `this mathematical target.`;
-
-    breakdown.replaceChildren(...cards.map(makeInsight));
-    error.textContent = "";
-  } catch (err) {
+  const cards = all.filter(card => card.valid);
+  if (!cards.length) {
     resetResults();
-    error.textContent = err.message;
+    return;
   }
+
+  const balance = cards.reduce((sum, c) => sum + c.balance, 0);
+  const limit = cards.reduce((sum, c) => sum + c.limit, 0);
+  const utilization = balance / limit * 100;
+  const payment = paymentTo(balance, limit);
+
+  overall.textContent = utilization.toFixed(1) + "%";
+  overall.classList.remove("empty");
+  caption.textContent = "Overall utilization across " +
+    (cards.length === 1 ? "1 card" : `${cards.length} cards`);
+  progress.style.width = Math.min(utilization, 100) + "%";
+  progress.classList.toggle("over", utilization > target);
+
+  totalBalanceOutput.textContent = money(balance);
+  totalLimitOutput.textContent = money(limit);
+  paymentOutput.textContent = money(payment);
+
+  explanation.textContent = payment > 0
+    ? `Reducing your combined balances by ${money(payment)} ` +
+      `would bring overall utilization to ${target}% or lower, ` +
+      `assuming no other changes.`
+    : `Your combined utilization is already at or below ` +
+      `${target}%. No additional payment is needed to meet ` +
+      `this mathematical target.`;
+
+  breakdown.replaceChildren(...cards.slice()
+    .sort((a, b) => b.utilization - a.utilization)
+    .map(makeInsight));
+  announce(`Overall utilization ${utilization.toFixed(1)}%. Payment to reach ${target}%: ${money(payment)}.`);
 }
+
+const exampleCards = [
+  { name: "Everyday card", balance: "2100", limit: "5000", apr: "24.99", minimum: "65" },
+  { name: "Store card", balance: "720", limit: "900", apr: "29.99", minimum: "30" },
+  { name: "Travel card", balance: "1480", limit: "6000", apr: "17.49", minimum: "45" }
+];
+
+function forgetRemoved() {
+  removed = null;
+  undoRemove.hidden = true;
+}
+
+function loadExample() {
+  const entered = [...cardList.querySelectorAll(".account-card")]
+    .some(element => readCard(element).started);
+  if (entered && !window.confirm("Replace the cards you entered with fictional example cards?")) return;
+  forgetRemoved();
+  cardList.replaceChildren();
+  exampleCards.forEach(example => {
+    addCard();
+    const element = cardList.lastElementChild;
+    Object.entries(example).forEach(([field, value]) => {
+      element.querySelector(`.${field}`).value = value;
+    });
+    element.querySelector(".name").dispatchEvent(new Event("input", { bubbles: true }));
+  });
+  cardStatus.textContent = "Fictional example loaded. Change any number to see the result update.";
+  const planner = document.getElementById("card-planner");
+  planner.focus({ preventScroll: true });
+  planner.scrollIntoView({ block: "start" });
+}
+
+document.getElementById("load-example").addEventListener("click", loadExample);
+
+undoRemove.addEventListener("click", () => {
+  if (!removed) return;
+  const { card, next } = removed;
+  cardList.insertBefore(card, next && next.isConnected ? next : null);
+  forgetRemoved();
+  cardStatus.textContent = `${card.querySelector(".account-name").textContent} restored.`;
+  // Bubbles to the card list so optional saving picks up the restored card.
+  card.querySelector(".name").dispatchEvent(new Event("input", { bubbles: true }));
+  card.querySelector(".name").focus();
+});
 
 document.getElementById("add-card")
   .addEventListener("click", () => {
     addCard();
     cardList.lastElementChild.querySelector(".name").focus();
   });
-
-document.getElementById("calculate")
-  .addEventListener("click", calculate);
 
 document.querySelectorAll(".target-button").forEach(button => {
   button.addEventListener("click", () => {
@@ -307,10 +367,9 @@ document.querySelectorAll(".target-button").forEach(button => {
       item.setAttribute("aria-pressed", String(selected));
     });
 
-    if (overall.textContent !== "—") {
-      calculate();
-    }
+    updateSnapshot();
   });
 });
 
 addCard();
+updateSnapshot();

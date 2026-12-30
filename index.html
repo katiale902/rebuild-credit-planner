@@ -33,7 +33,6 @@
       <a class="brand" href="#planner" aria-label="REBUILD home">
         REBUILD<span class="brand-mark"></span>
       </a>
-      <span class="header-caption">YOUR CREDIT RECOVERY WORKSPACE</span>
     </div>
   </header>
 
@@ -72,7 +71,6 @@
       </div>
 
       <div class="hero-content">
-        <p class="eyebrow">CREDIT RECOVERY PLANNER</p>
         <h1>A clearer path to<br>stronger credit<span>.</span></h1>
         <p class="hero-description">
           Understand your utilization, explore payment targets,
@@ -80,112 +78,31 @@
         </p>
 
         <div class="trust-row">
-          <span>◇ Private by design</span>
-          <span>↗ No credit pull</span>
-          <span>✓ No account required</span>
+          <span>Stays in your browser</span>
+          <span>No credit pull</span>
+          <span>No account required</span>
         </div>
-        <p><a class="onboarding-start" href="#onboarding">Start onboarding preview ↗</a></p>
+        <div class="hero-actions">
+          <a class="primary-link" href="#card-planner">Add your cards</a>
+          <button id="load-example" class="quiet-button" type="button">Try an example</button>
+        </div>
       </div>
     </section>
 
-    <section class="onboarding-panel panel" id="onboarding" aria-labelledby="onboarding-heading">
-      <p class="eyebrow">ONBOARDING PREVIEW</p>
-      <h2 id="onboarding-heading">Build your recovery roadmap.</h2>
-      <p>This is a test-only preview, not a production service. Use test information only. Account setup requires email confirmation and an authenticator app. Manual tools below remain available without an account.</p>
-      <p class="onboarding-warning"><strong>Draft disclosures:</strong> Privacy and service terms are not yet approved. This preview does not collect legal acceptance and must not be used to onboard real consumers.</p>
-      <p id="onboarding-status" role="status" aria-live="polite">Checking onboarding configuration…</p>
-      <p id="onboarding-step" aria-live="polite"></p>
-
-      <form id="onboarding-auth" hidden>
-        <label>Email <input type="email" name="email" autocomplete="email" required></label>
-        <label>Password <input type="password" name="password" autocomplete="current-password" minlength="8" required></label>
-        <div class="onboarding-actions">
-          <button type="submit" name="action" value="signup">Create test account</button>
-          <button type="submit" name="action" value="signin">Sign in</button>
-        </div>
-        <p>Supabase Auth processes your email and password. Verify your email before signing in. Use a test account; additional identity verification is not implemented.</p>
-      </form>
-
-      <div id="onboarding-mfa" hidden>
-        <p id="onboarding-mfa-description"></p>
-        <button id="onboarding-mfa-enroll" type="button" hidden>Set up authenticator</button>
-        <div id="onboarding-mfa-setup" hidden>
-          <p>Scan this code with your authenticator app or enter the setup key. Keep it private.</p>
-          <img id="onboarding-mfa-qr" width="180" height="180" alt="Authenticator setup QR code">
-          <p>Setup key: <code id="onboarding-mfa-secret"></code></p>
-        </div>
-        <form id="onboarding-mfa-form" hidden>
-          <label>Authenticator code <input name="code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" required></label>
-          <button type="submit">Verify MFA</button>
-        </form>
-      </div>
-
-      <form id="onboarding-disclosure" hidden>
-        <p><strong>Draft privacy notice:</strong> Supabase Auth processes account credentials and stores your account email. Supabase also stores the goals, monthly budget, priorities, and roadmap progress you choose to save. Card balances and report details are not saved to your account by this preview. Plaid Sandbox receives test connection data only if you choose to connect it.</p>
-        <p><strong>Draft service notice:</strong> This educational preview provides no financial or legal advice, does not predict scores, does not import credit reports, and does not file disputes or send reminders. Real terms and retention policies require review before launch.</p>
-        <label class="check"><input type="checkbox" name="acknowledge" required> I understand these are draft notices for a test-only preview, not final privacy or service terms.</label>
-        <button type="submit">Continue to data choice</button>
-      </form>
-
-      <form id="onboarding-source" hidden>
-        <fieldset><legend>Choose a data source for this preview</legend>
-          <label class="check"><input type="radio" name="source" value="manual" required> Manually entered cards in the planner</label>
-          <label class="check"><input type="radio" name="source" value="sandbox" required> Plaid Sandbox test cards</label>
-        </fieldset>
-        <p>Credit-report upload and real account connections are not available. For sandbox, first connect a test account in <a href="#tool-connected">Connected Card Reports</a>.</p>
-        <button type="submit">Continue to profile</button>
-      </form>
-
-      <form id="onboarding-profile" hidden>
-        <label>Primary goal
-          <select name="goal" required>
-            <option value="utilization">Reduce card utilization</option>
-            <option value="payment-history">Build consistent payment habits</option>
-            <option value="report-accuracy">Review credit-report accuracy</option>
-            <option value="general">Build a stronger financial routine</option>
-          </select>
-        </label>
-        <label>Total monthly amount available for card payments ($)
-          <input name="budget" type="number" min="0" max="1000000000" step="0.01" required>
-        </label>
-        <label>First priority
-          <select name="priority" required>
-            <option value="minimums">Keep up with required payments</option>
-            <option value="balances">Review card balances</option>
-            <option value="reports">Review credit reports</option>
-          </select>
-        </label>
-        <button type="submit">Analyze and create roadmap</button>
-        <p>Enter card data in the planner first, or connect a sandbox test card. Your selected goal, budget, priority, and roadmap progress will be saved in your Supabase test account; card data is not saved there.</p>
-      </form>
-
-      <div id="onboarding-roadmap" hidden>
-        <h3>Your preview roadmap</h3>
-        <p id="onboarding-analysis"></p>
-        <p id="onboarding-progress" role="status"></p>
-        <div id="onboarding-actions"></div>
-        <p>This is a rule-based educational checklist, not an AI coach or score prediction. Review your own circumstances, prioritize essentials and required payments, and consult a qualified professional if needed.</p>
-        <div class="onboarding-actions">
-          <button id="onboarding-edit" type="button">Edit profile</button>
-          <button id="onboarding-delete" type="button">Delete saved profile</button>
-        </div>
-      </div>
-      <button id="onboarding-signout" type="button" hidden>Sign out</button>
-    </section>
-
-    <section class="dashboard" aria-label="Credit planner dashboard">
+    <section class="dashboard" id="card-planner" tabindex="-1" aria-label="Credit planner dashboard">
       <div class="panel accounts-panel">
         <div class="panel-heading">
-          <p class="eyebrow">YOUR ACCOUNTS</p>
           <h2>Your credit cards</h2>
           <p class="subtext">
-            Add open revolving cards to understand your combined utilization.
-            APR and minimum payment are optional for the snapshot, but required
-            for the payment tools below.
+            Enter a balance and limit to see your utilization as you type.
+            APR and minimum payment are only needed for the payment tools.
           </p>
         </div>
 
         <div id="card-list" class="card-list"></div>
+
+        <p id="card-status" class="card-status" role="status"></p>
+        <button id="undo-remove" class="quiet-button" type="button" hidden>Undo remove</button>
 
         <button id="add-card" class="add-button" type="button">
           <span aria-hidden="true">＋</span> Add another card
@@ -203,9 +120,6 @@
           </div>
         </div>
 
-        <button id="calculate" class="calculate-button" type="button">
-          Calculate my plan <span aria-hidden="true">↗</span>
-        </button>
         <p id="error" class="error" role="alert"></p>
         <div class="save-plan">
           <label class="save-option">
@@ -219,53 +133,38 @@
       </div>
 
       <div class="panel results-panel">
-        <div class="results-heading">
-          <p class="eyebrow">YOUR CREDIT SNAPSHOT</p>
-          <span class="snapshot-label">Live calculation</span>
-        </div>
-
-        <div class="utilization-section" aria-live="polite">
-          <div class="utilization-copy">
-            <p id="overall-utilization" class="hero-number">—</p>
-            <p class="metric-caption">Overall utilization</p>
-            <div class="linear-track" aria-hidden="true">
-              <div id="overall-progress" class="linear-fill"></div>
-            </div>
+        <h2>Your credit snapshot</h2>
+        <div class="utilization-section">
+          <p id="overall-utilization" class="hero-number empty">—</p>
+          <p id="utilization-caption" class="metric-caption">Overall utilization</p>
+          <div class="linear-track" aria-hidden="true">
+            <div id="overall-progress" class="linear-fill"></div>
+            <span id="target-marker" class="target-marker"></span>
           </div>
-
-          <div class="ring" id="utilization-ring" role="img"
-               aria-label="Utilization chart awaiting calculation">
-            <div class="ring-center">
-              <strong id="ring-number">—</strong>
-              <span>utilized</span>
-            </div>
-          </div>
+          <p id="target-label" class="target-label"></p>
         </div>
+        <p id="snapshot-announcement" class="visually-hidden" role="status"></p>
 
         <div class="metrics-grid">
           <div class="metric-item">
-            <span class="metric-icon">▤</span>
             <strong id="total-balance">—</strong>
             <span>Total balances</span>
           </div>
           <div class="metric-item">
-            <span class="metric-icon">▣</span>
             <strong id="total-limit">—</strong>
             <span>Total credit limits</span>
           </div>
           <div class="metric-item highlight-metric">
-            <span class="metric-icon">◎</span>
             <strong id="payment-needed">—</strong>
             <span>Payment to target</span>
           </div>
         </div>
 
         <div class="next-step">
-          <div class="next-step-icon">↗</div>
           <div>
             <h3>Your next step</h3>
             <p id="explanation">
-              Add your cards and calculate to see your payment target.
+              Enter a balance and limit to see your payment target.
             </p>
           </div>
         </div>
@@ -275,20 +174,18 @@
     <section class="insights-section" id="insights" tabindex="-1">
       <div class="insights-header">
         <div>
-          <p class="eyebrow">ACCOUNT INSIGHTS</p>
-          <h2>The details matter.</h2>
+          <h2>Card by card</h2>
         </div>
-        <p>Individual card utilization</p>
+        <p>Highest utilization first</p>
       </div>
       <div id="card-breakdown" class="insights-grid">
-        <p class="empty-state">Your card breakdown will appear here.</p>
+        <p class="empty-state">Each card you add appears here with the payment that would bring it to your target.</p>
       </div>
     </section>
 
     <section class="credit-report-section" id="credit-reports" tabindex="-1" aria-labelledby="credit-reports-heading">
       <div class="insights-header">
         <div>
-          <p class="eyebrow">CREDIT REPORT INTELLIGENCE</p>
           <h2 id="credit-reports-heading">Compare fictional bureau reports.</h2>
         </div>
         <p>Equifax · Experian · TransUnion</p>
@@ -413,8 +310,7 @@
     <section id="recovery-tools" class="recovery-section" tabindex="-1">
       <div class="insights-header">
         <div>
-          <p class="eyebrow">YOUR RECOVERY TOOLKIT</p>
-          <h2>Make your next move.</h2>
+          <h2>Recovery toolkit</h2>
         </div>
         <p>Manual tools stay local. Optional connected reports use Plaid Sandbox.</p>
       </div>
@@ -422,20 +318,20 @@
       <div class="print-action">
         <div>
           <h3>Take your action plan with you</h3>
-          <p>Print the current calculated snapshot and any generated toolkit results. These may contain sensitive details; check your printer and keep the pages secure.</p>
+          <p>Print the current snapshot and any generated toolkit results. These may contain sensitive details; check your printer and keep the pages secure.</p>
         </div>
         <button id="print-plan" type="button">Print action plan</button>
         <p id="print-status" role="status"></p>
       </div>
       <nav class="goal-finder" aria-labelledby="goal-finder-heading">
         <div>
-          <p class="eyebrow">START HERE</p>
           <h3 id="goal-finder-heading">What would you like to do?</h3>
           <p>Choose the question closest to your goal, or browse all tools below.</p>
         </div>
         <ul class="goal-links">
           <li><a href="#tool-profile">I'm not sure where to start</a></li>
           <li><a href="#tool-optimizer">Decide how to pay down cards</a></li>
+          <li><a href="#tool-compare">Compare payoff orders</a></li>
           <li><a href="#tool-timeline">Estimate a utilization timeline</a></li>
           <li><a href="#tool-connected">Explore connected-card reports (sandbox)</a></li>
           <li><a href="#tool-bureau">Compare my credit reports</a></li>
@@ -454,7 +350,7 @@
         <p>Explore how payments could affect your utilization.</p>
         <div class="tools-grid">
         <details class="tool-card" id="tool-connected">
-          <summary><span>12</span> Connected Card Reports <small>Sandbox</small></summary>
+          <summary>Connected Card Reports <small>Sandbox</small></summary>
           <p>Optional test-only connection using Plaid Sandbox. Use only Plaid test accounts; real accounts cannot be connected. Connecting sends information to Plaid. Reports are generated when you open or refresh them—not delivered on a schedule.</p>
           <p>Tokens stay in the local server's memory for at most eight hours. Disconnect before the session expires or the server stops to remove the sandbox connection from Plaid. Card-plan saving above does not save connected data.</p>
           <div class="connection-actions">
@@ -467,7 +363,7 @@
         </details>
 
         <details class="tool-card" id="tool-timeline">
-          <summary><span>01</span> Credit Recovery Timeline</summary>
+          <summary>Credit Recovery Timeline</summary>
           <p>Estimate how long it could take to reach the utilization target selected above, using each card's APR and minimum payment.</p>
           <form id="timeline-form">
             <label>Total monthly card-payment budget, including minimums ($)
@@ -478,8 +374,20 @@
           </form>
         </details>
 
+        <details class="tool-card" id="tool-compare">
+          <summary>Payoff Order Comparison</summary>
+          <p>See how the order you pay cards in changes the payoff time and modeled interest. Uses each card's APR and minimum payment.</p>
+          <form id="compare-form">
+            <label>Total monthly card-payment budget, including minimums ($)
+              <input name="budget" type="number" min="0.01" step="0.01" required>
+            </label>
+            <button type="submit">Compare orders</button>
+            <div class="tool-result" aria-live="polite"></div>
+          </form>
+        </details>
+
         <details class="tool-card" id="tool-optimizer">
-          <summary><span>07</span> Credit Utilization Optimizer</summary>
+          <summary>Credit Utilization Optimizer</summary>
           <p>Explore a monthly payment allocation using the APR and minimum payment for each card above.</p>
           <form id="optimizer-form">
             <label>Total monthly card-payment budget, including minimums ($)
@@ -498,7 +406,7 @@
         <p>Review your profile and compare reported information.</p>
         <div class="tools-grid">
         <details class="tool-card" id="tool-profile">
-          <summary><span>09</span> Credit Profile Strength Analyzer</summary>
+          <summary>Credit Profile Strength Analyzer</summary>
           <p>Identify areas to review beyond a score. Choose “unsure” if you do not know.</p>
           <form id="profile-form">
             <label>Any past-due accounts?
@@ -516,7 +424,7 @@
         </details>
 
         <details class="tool-card" id="tool-negative">
-          <summary><span>02</span> Negative Account Intelligence</summary>
+          <summary>Negative Account Intelligence</summary>
           <p>Review one reported item at a time; compare it with your actual reports.</p>
           <form id="negative-form">
             <label>Account or item nickname <input name="nickname" maxlength="80" required></label>
@@ -537,7 +445,7 @@
         </details>
 
         <details class="tool-card" id="tool-bureau">
-          <summary><span>03</span> Report Accuracy Review</summary>
+          <summary>Report Accuracy Review</summary>
           <p>Manually compare the same account across reports. Differences are prompts to review, not proof of an error. Never enter full account numbers or Social Security numbers.</p>
           <form id="bureau-form">
             <label>Account nickname <input name="account" maxlength="80" required></label>
@@ -586,7 +494,7 @@
         <p>Explore options for collections, fraud, or a late payment.</p>
         <div class="tools-grid">
         <details class="tool-card" id="tool-collection">
-          <summary><span>04</span> Collection Resolution Center</summary>
+          <summary>Collection Resolution Center</summary>
           <p>Organize your options before contacting a collector or making an offer.</p>
           <form id="collection-form">
             <label>Reported balance ($) <input name="balance" type="number" min="0" step="0.01" required></label>
@@ -600,7 +508,7 @@
         </details>
 
         <details class="tool-card" id="tool-identity">
-          <summary><span>06</span> Identity Theft Recovery Center</summary>
+          <summary>Identity Theft Recovery Center</summary>
           <p>Track next steps for an account you believe is fraudulent. Never enter Social Security numbers or full account numbers here.</p>
           <form id="identity-form">
             <fieldset><legend>Steps already completed</legend>
@@ -616,7 +524,7 @@
         </details>
 
         <details class="tool-card" id="tool-goodwill">
-          <summary><span>08</span> Goodwill Letter Assistant</summary>
+          <summary>Goodwill Letter Assistant</summary>
           <p>Draft a request for an accurate late payment. Only include facts you know are true; a creditor does not have to change accurate reporting.</p>
           <form id="goodwill-form">
             <label>Creditor name <input name="creditor" maxlength="80" required></label>
@@ -629,7 +537,7 @@
         </details>
 
         <details class="tool-card" id="tool-disputes">
-          <summary><span>11</span> Dispute &amp; Response Tracker</summary>
+          <summary>Dispute &amp; Response Tracker</summary>
           <p>Keep a temporary log of dates and responses you enter. Due dates are your own entries—not legal deadline calculations. No alerts are sent; entries disappear when you leave or refresh. Do not enter full account numbers or Social Security numbers, and do not upload documents.</p>
           <form id="dispute-form">
             <label>Account or item nickname <input name="account" maxlength="80" required></label>
@@ -657,7 +565,7 @@
         <p>Plan for an application and build healthy habits.</p>
         <div class="tools-grid">
         <details class="tool-card" id="tool-readiness">
-          <summary><span>05</span> Credit Application Readiness</summary>
+          <summary>Credit Application Readiness</summary>
           <p>Consider your preparation, not your likelihood of approval.</p>
           <form id="readiness-form">
             <fieldset><legend>What have you done?</legend>
@@ -672,7 +580,7 @@
         </details>
 
         <details class="tool-card" id="tool-guardian">
-          <summary><span>10</span> Credit Maintenance Guardian</summary>
+          <summary>Credit Maintenance Guardian</summary>
           <p>Create a practical checklist. This tool does not save tasks or send notifications.</p>
           <form id="guardian-form">
             <fieldset><legend>Choose habits to include</legend>
@@ -688,6 +596,90 @@
 
         </div>
       </section>
+    </section>
+
+    <section class="onboarding-panel panel" id="onboarding" aria-labelledby="onboarding-heading">
+      <h2 id="onboarding-heading">Roadmap account preview</h2>
+      <p>This is a test-only preview, not a production service. Use test information only. Account setup requires email confirmation and an authenticator app. The planner and toolkit remain available without an account.</p>
+      <p class="onboarding-warning"><strong>Draft disclosures:</strong> Privacy and service terms are not yet approved. This preview does not collect legal acceptance and must not be used to onboard real consumers.</p>
+      <p id="onboarding-status" role="status" aria-live="polite">Checking onboarding configuration…</p>
+      <p id="onboarding-step" aria-live="polite"></p>
+
+      <form id="onboarding-auth" hidden>
+        <label>Email <input type="email" name="email" autocomplete="email" required></label>
+        <label>Password <input type="password" name="password" autocomplete="current-password" minlength="8" required></label>
+        <div class="onboarding-actions">
+          <button type="submit" name="action" value="signup">Create test account</button>
+          <button type="submit" name="action" value="signin">Sign in</button>
+        </div>
+        <p>Supabase Auth processes your email and password. Verify your email before signing in. Use a test account; additional identity verification is not implemented.</p>
+      </form>
+
+      <div id="onboarding-mfa" hidden>
+        <p id="onboarding-mfa-description"></p>
+        <button id="onboarding-mfa-enroll" type="button" hidden>Set up authenticator</button>
+        <div id="onboarding-mfa-setup" hidden>
+          <p>Scan this code with your authenticator app or enter the setup key. Keep it private.</p>
+          <img id="onboarding-mfa-qr" width="180" height="180" alt="Authenticator setup QR code">
+          <p>Setup key: <code id="onboarding-mfa-secret"></code></p>
+        </div>
+        <form id="onboarding-mfa-form" hidden>
+          <label>Authenticator code <input name="code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" required></label>
+          <button type="submit">Verify MFA</button>
+        </form>
+      </div>
+
+      <form id="onboarding-disclosure" hidden>
+        <p><strong>Draft privacy notice:</strong> Supabase Auth processes account credentials and stores your account email. Supabase also stores the goals, monthly budget, priorities, and roadmap progress you choose to save. Card balances and report details are not saved to your account by this preview. Plaid Sandbox receives test connection data only if you choose to connect it.</p>
+        <p><strong>Draft service notice:</strong> This educational preview provides no financial or legal advice, does not predict scores, does not import credit reports, and does not file disputes or send reminders. Real terms and retention policies require review before launch.</p>
+        <label class="check"><input type="checkbox" name="acknowledge" required> I understand these are draft notices for a test-only preview, not final privacy or service terms.</label>
+        <button type="submit">Continue to data choice</button>
+      </form>
+
+      <form id="onboarding-source" hidden>
+        <fieldset><legend>Choose a data source for this preview</legend>
+          <label class="check"><input type="radio" name="source" value="manual" required> Manually entered cards in the planner</label>
+          <label class="check"><input type="radio" name="source" value="sandbox" required> Plaid Sandbox test cards</label>
+        </fieldset>
+        <p>Credit-report upload and real account connections are not available. For sandbox, first connect a test account in <a href="#tool-connected">Connected Card Reports</a>.</p>
+        <button type="submit">Continue to profile</button>
+      </form>
+
+      <form id="onboarding-profile" hidden>
+        <label>Primary goal
+          <select name="goal" required>
+            <option value="utilization">Reduce card utilization</option>
+            <option value="payment-history">Build consistent payment habits</option>
+            <option value="report-accuracy">Review credit-report accuracy</option>
+            <option value="general">Build a stronger financial routine</option>
+          </select>
+        </label>
+        <label>Total monthly amount available for card payments ($)
+          <input name="budget" type="number" min="0" max="1000000000" step="0.01" required>
+        </label>
+        <label>First priority
+          <select name="priority" required>
+            <option value="minimums">Keep up with required payments</option>
+            <option value="balances">Review card balances</option>
+            <option value="reports">Review credit reports</option>
+          </select>
+        </label>
+        <button type="submit">Analyze and create roadmap</button>
+        <p>Enter card data in the planner first, or connect a sandbox test card. Your selected goal, budget, priority, and roadmap progress will be saved in your Supabase test account; card data is not saved there.</p>
+      </form>
+
+      <div id="onboarding-roadmap" hidden>
+        <h3>Your preview roadmap</h3>
+        <p id="onboarding-analysis"></p>
+        <p id="onboarding-progress" role="status"></p>
+        <div id="onboarding-actions"></div>
+        <p>This is a rule-based educational checklist, not an AI coach or score prediction. Review your own circumstances, prioritize essentials and required payments, and consult a qualified professional if needed.</p>
+        <div class="onboarding-actions">
+          <button id="onboarding-edit" type="button">Edit profile</button>
+          <button id="onboarding-delete" type="button">Delete saved profile</button>
+        </div>
+      </div>
+      <button id="onboarding-signout" type="button" hidden>Sign out</button>
     </section>
 
     <section class="education-note" id="education" tabindex="-1">

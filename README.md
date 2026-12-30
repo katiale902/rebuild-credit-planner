@@ -16,12 +16,13 @@ The dashboard uses a compact desktop sidebar and mobile bottom navigation:
 
 <img src="assets/mvp-mobile.png" alt="Mobile dashboard with bottom navigation" width="320">
 
-![Credit utilization planner showing two example cards, 36% utilization, and a $300 payment target](assets/mvp-planner.png)
+![Credit utilization planner showing three example cards, 36.1% overall utilization against a 30% target, and a $730 payment to target](assets/mvp-planner.png)
 
 ![Recovery toolkit grouped by purpose, including connected-card sandbox reports](assets/mvp-toolkit.png)
 
-Screenshots use fictional data. Open `index.html` in a browser to try the
-manual tools without creating an account.
+Screenshots use fictional data. Open `index.html` in a browser and choose
+**Try an example** to see the planner filled in, without creating an account.
+The snapshot updates as you type.
 
 ## Product journeys
 
@@ -151,6 +152,8 @@ old repository only after owner review; do not delete it.
 The current manual, educational toolkit includes:
 
 - A credit recovery timeline and utilization optimizer.
+- A payoff order comparison (highest APR, smallest balance, or highest
+  utilization first) showing months and modeled interest.
 - Negative-account guidance and manual bureau comparisons.
 - Collection resolution and identity-theft recovery guidance.
 - Application readiness and credit-profile strength reviews.

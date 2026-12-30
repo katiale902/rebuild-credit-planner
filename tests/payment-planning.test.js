@@ -1,6 +1,6 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { estimatePaymentPlan } = require("../payment-planning.js");
+const { estimatePaymentPlan, comparePayoffOrders } = require("../payment-planning.js");
 
 test("interest is charged before payments and minimums are paid first", () => {
   const result = estimatePaymentPlan([
@@ -45,4 +45,25 @@ test("zero balances do not require a payment and unused money is shown", () => {
   ], 100, 30);
   assert.equal(result.months, 0);
   assert.equal(result.firstMonth.unused, 100);
+});
+
+test("payoff orders send extra money to different cards and total differently", () => {
+  // Hand-checked: $100 a month, minimums $10 each, so $80 extra goes to one card.
+  const cards = [
+    { name: "Costly", balance: 200, limit: 1000, apr: 24, minimum: 10 },
+    { name: "Small", balance: 100, limit: 200, apr: 0, minimum: 10 }
+  ];
+  const byOrder = Object.fromEntries(comparePayoffOrders(cards, 100).map(plan => [plan.order, plan]));
+  assert.deepEqual(byOrder.apr.firstMonth.cards.map(card => card.payment), [90, 10]);
+  assert.deepEqual(byOrder.balance.firstMonth.cards.map(card => card.payment), [10, 90]);
+  assert.deepEqual(byOrder.utilization.firstMonth.cards.map(card => card.payment), [10, 90]);
+  // APR first: 4.00 + 2.28 + 0.53; balance first: 4.00 + 3.88 + 2.16 + 0.20.
+  assert.equal(byOrder.apr.totalInterest, 6.81);
+  assert.equal(byOrder.balance.totalInterest, 10.24);
+  assert.ok(Object.values(byOrder).every(plan => plan.status === "reached"));
+});
+
+test("the default order is unchanged by the comparison tool", () => {
+  const cards = [{ name: "A", balance: 500, limit: 1000, apr: 12, minimum: 10 }];
+  assert.deepEqual(estimatePaymentPlan(cards, 100, 30), estimatePaymentPlan(cards, 100, 30, 1200, "utilization"));
 });

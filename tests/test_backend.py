@@ -141,7 +141,8 @@ class BackendTests(unittest.IsolatedAsyncioTestCase):
         response = await self.client.get("/onboarding.bundle.js")
         self.assertEqual(response.status_code, 200)
         for asset in ("credit-report.js", "document-extraction.js",
-                      "synthetic-credit-reports.js", "credit-report-ui.js"):
+                      "synthetic-credit-reports.js", "credit-report-ui.js",
+                      "debt-quest.js", "debt-quest-ui.js"):
             response = await self.client.get(f"/{asset}")
             self.assertEqual(response.status_code, 200, asset)
         response = await self.client.get("/api/onboarding-config", headers=self.headers)

@@ -29,7 +29,7 @@ STATIC = {
         "recovery-tools.js", "report-review.js", "dispute-tracker.js", "planner-storage.js",
         "credit-report.js", "document-extraction.js", "synthetic-credit-reports.js",
         "credit-report-ui.js", "print-plan.js", "plaid-client.js", "navigation.js",
-        "onboarding.bundle.js",
+        "onboarding.bundle.js", "debt-quest.js", "debt-quest-ui.js",
     )},
 }
 CSP = ("default-src 'self'; script-src 'self' https://cdn.plaid.com; "

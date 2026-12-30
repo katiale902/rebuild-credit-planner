@@ -11,6 +11,7 @@ launch.
 - **Manual tools:** Card and toolkit entries are processed in the browser.
   Most state is held in page memory. If the user opts in, card-plan values are
   stored unencrypted in that browser's local storage.
+- **Debt freedom tracker:** Manual test ledger, goals, payment dates and bills are processed locally in page memory. Optional saving uses a separate unencrypted browser key; the user can clear it. Explicit JSON import is parsed and validated locally, bounded by size and record count, and does not upload. Exports are unencrypted. Legacy import reads only same-origin old debt/bill keys after confirmation; it never deletes them. Do not use real consumer information.
 - **Onboarding preview:** Supabase Auth processes test-account credentials.
   The Supabase profile stores the selected goal, budget, priority, disclosure
   acknowledgment, and roadmap progress. The SQL policy restricts profile

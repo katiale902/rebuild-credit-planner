@@ -1126,3 +1126,51 @@ footer {
   .printable-plan section { break-inside: avoid; margin: 20px 0; }
   .printable-plan p { white-space: pre-wrap; overflow-wrap: anywhere; }
 }
+
+/* Debt freedom — scoped colors, no animation or pressure-based streaks. */
+.quest-section { margin: 32px 0; }
+.quest-section:focus-visible h2 { text-decoration: underline; }
+.quest-intro { display: flex; justify-content: space-between; align-items: start; flex-wrap: wrap; gap: 12px; }
+.quest-intro h2, .quest-intro p { margin: 0 0 8px; }
+.quest-intro a { font-weight: 700; color: #245c3b; }
+.quest-warning { padding: 12px; border: 1px solid #e8d5ae; border-radius: 10px; background: #fff9eb; color: #58461f; font-size: 13px; }
+.quest-overview { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 12px; margin: 20px 0; }
+.quest-metric { border-radius: 14px; padding: 14px; min-width: 0; color: #25302c; }
+.quest-metric span { display: block; font-size: 13px; font-weight: 650; }
+.quest-metric strong { display: block; font-size: clamp(19px,2vw,26px); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.quest-mint { background: #e0f2e7; }
+.quest-pink { background: #fce5ee; }
+.quest-yellow { background: #fff1cf; }
+.quest-lavender { background: #eee6fa; }
+.quest-goal { border: 1px solid var(--line); border-radius: 14px; padding: 16px; }
+.quest-goal progress, .quest-item progress { width: 100%; accent-color: #357b51; height: 14px; }
+.quest-goal p { margin: 6px 0; font-size: 13px; color: #4d575f; }
+.quest-columns { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 24px; margin-top: 22px; }
+.quest-list { display: grid; gap: 10px; }
+.quest-item { min-width: 0; border: 1px solid var(--line); border-left: 5px solid #8c7bb4; padding: 14px; border-radius: 12px; overflow-wrap: anywhere; }
+.quest-item[data-type="loan"] { border-left-color: #547bad; }
+.quest-item[data-type="collection"] { border-left-color: #b66f38; }
+.quest-item[data-type="bill"], .quest-item[data-cleared="true"] { border-left-color: var(--green); }
+.quest-item h4, .quest-item p { margin: 0 0 8px; }
+.quest-item .quest-value { font-size: 22px; font-weight: 750; }
+.quest-item .quest-meta { font-size: 13px; color: #4d575f; }
+.quest-form { display: grid; gap: 10px; margin-top: 16px; padding: 14px; border-radius: 12px; background: #f5f7f6; }
+.quest-form[hidden] { display:none; }
+.quest-form h4 { margin: 0; }
+.quest-inline-form { display: flex; gap: 10px; align-items: end; flex-wrap: wrap; }
+.quest-section label { display: grid; gap: 5px; font-size: 13px; font-weight: 650; }
+.quest-section input:not([type="checkbox"]), .quest-section select { min-width: 0; width: 100%; max-width: 100%; min-height: 44px; padding: 9px; border: 1px solid #c6cdd3; border-radius: 8px; background: #fff; color: var(--ink); }
+.quest-section button { min-height: 44px; padding: 8px 12px; border: 1px solid #245c3b; border-radius: 9px; background: #245c3b; color: #fff; font-weight: 650; }
+.quest-section button.quest-secondary { background: #fff; color: #245c3b; }
+.quest-section button:disabled { opacity: .6; cursor: default; }
+.quest-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+.quest-privacy { border-top: 1px solid var(--line); padding-top: 16px; }
+.quest-privacy summary { font-weight: 700; cursor: pointer; }
+.quest-section .quest-check { display: flex; align-items: center; gap: 8px; min-height: 44px; }
+.quest-section #quest-status, .quest-section #quest-storage-status { font-size: 13px; color: #354f42; overflow-wrap: anywhere; }
+.quest-empty { color: #4d575f; font-size: 14px; }
+@media (max-width: 760px) {
+  .quest-overview { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .quest-columns { grid-template-columns: 1fr; }
+  .app-nav-link { font-size: 10px; }
+}

@@ -21,6 +21,8 @@
   <script src="planner-storage.js" defer></script>
   <script src="print-plan.js" defer></script>
   <script src="plaid-client.js" defer></script>
+  <script src="debt-quest.js" defer></script>
+  <script src="debt-quest-ui.js" defer></script>
   <script src="navigation.js" defer></script>
   <script src="onboarding.bundle.js" defer></script>
 </head>
@@ -40,13 +42,17 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"></rect><path d="M3 9h18M8 14h3M8 17h6"></path></svg>
       <span>Planner</span>
     </a>
+    <a class="app-nav-link" href="#insights">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10m6 10V4m6 16v-7m4 7H2"></path></svg>
+      <span>Insights</span>
+    </a>
     <a class="app-nav-link" href="#credit-reports">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"></path><path d="M14 3v5h5M9 12h6M9 16h6"></path></svg>
       <span>Reports</span>
     </a>
-    <a class="app-nav-link" href="#insights">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10m6 10V4m6 16v-7m4 7H2"></path></svg>
-      <span>Insights</span>
+    <a class="app-nav-link" href="#debt-quest">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><circle cx="12" cy="12" r="5"></circle><circle cx="12" cy="12" r="1"></circle></svg>
+      <span>Debt</span>
     </a>
     <a class="app-nav-link" href="#recovery-tools">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"></rect><path d="M8 7V5a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2M3 12h18M10 12v2h4v-2"></path></svg>
@@ -328,6 +334,80 @@
           <div id="report-inquiries"></div>
         </section>
       </div>
+    </section>
+
+    <section id="debt-quest" class="quest-section panel" tabindex="-1" aria-labelledby="quest-heading">
+      <div class="quest-intro">
+        <div>
+          <h2 id="quest-heading">Debt freedom</h2>
+          <p>Track balances and monthly bills, one small step at a time.</p>
+        </div>
+        <a href="#quest-add-debt">Add a balance</a>
+      </div>
+      <p class="quest-warning">Test-only. Use fictional amounts and nicknames. Logging a payment changes this tracker only; it does not send money or account for interest, fees or new charges. Credit planner entries are separate; don't add both totals together.</p>
+      <div class="quest-overview">
+        <div class="quest-metric quest-mint"><span>Remaining debt</span><strong id="quest-remaining">$0.00</strong></div>
+        <div class="quest-metric quest-pink"><span>Tracked reduction</span><strong id="quest-paid">$0.00</strong></div>
+        <div class="quest-metric quest-yellow"><span>Monthly bills</span><strong id="quest-bills-total">$0.00</strong></div>
+        <div class="quest-metric quest-lavender"><span>Balances cleared</span><strong id="quest-cleared">0</strong></div>
+      </div>
+      <div class="quest-goal">
+        <form id="quest-goal-form" class="quest-inline-form">
+          <label>My reduction goal (USD)
+            <input name="goal" inputmode="decimal" type="number" min="0" max="100000000" step="0.01" placeholder="Optional" required>
+          </label>
+          <button type="submit">Set goal</button>
+        </form>
+        <progress id="quest-progress" max="100" value="0" aria-label="Progress toward reduction goal"></progress>
+        <p id="quest-progress-copy">Set a goal when you're ready. No daily streak required.</p>
+        <p id="quest-checkins">0 payment check-in days</p>
+      </div>
+      <div class="quest-columns">
+        <div>
+          <h3>My balances</h3>
+          <div id="quest-debts" class="quest-list"></div>
+          <form id="quest-add-debt" class="quest-form">
+            <h4>Add a balance</h4>
+            <label>Nickname <input name="name" maxlength="80" required placeholder="Example card" autocomplete="off"></label>
+            <label>Starting balance (USD) <input name="amount" type="number" min="0.01" max="100000000" step="0.01" required inputmode="decimal"></label>
+            <label>Type <select name="type"><option value="card">Credit card</option><option value="loan">Loan</option><option value="collection">Collection</option><option value="other">Other</option></select></label>
+            <button type="submit">Add balance</button>
+          </form>
+          <form id="quest-payment" class="quest-form" hidden>
+            <h4>Log a payment</h4>
+            <p id="quest-payment-account"></p>
+            <label>Amount (USD) <input name="amount" type="number" min="0.01" step="0.01" required inputmode="decimal"></label>
+            <button type="submit">Log payment</button>
+            <button type="button" id="quest-payment-cancel" class="quest-secondary">Cancel</button>
+          </form>
+        </div>
+        <div>
+          <h3>Recurring bills</h3>
+          <div id="quest-bills" class="quest-list"></div>
+          <form id="quest-add-bill" class="quest-form">
+            <h4>Add a monthly bill</h4>
+            <label>Nickname <input name="name" maxlength="80" required placeholder="Example utility" autocomplete="off"></label>
+            <label>Monthly amount (USD) <input name="amount" type="number" min="0.01" max="100000000" step="0.01" required inputmode="decimal"></label>
+            <button type="submit">Add bill</button>
+          </form>
+        </div>
+      </div>
+      <p id="quest-status" role="status" aria-live="polite"></p>
+      <details class="quest-privacy">
+        <summary>Data and migration</summary>
+        <p>Entries are session-only by default. Optional saving stays in this browser, unencrypted, separate from the credit planner and test account. Anyone with access to this browser may read saved entries.</p>
+        <label class="quest-check"><input id="quest-save" type="checkbox"> Save tracker on this device</label>
+        <p id="quest-storage-status" role="status" aria-live="polite"></p>
+        <div class="quest-actions">
+          <button type="button" id="quest-legacy" class="quest-secondary">Import old tracker on this device</button>
+          <button type="button" id="quest-export" class="quest-secondary">Export test tracker JSON</button>
+          <button type="button" id="quest-clear" class="quest-secondary">Clear tracker and saved copy</button>
+        </div>
+        <label>Import test tracker JSON (replaces only an empty tracker)
+          <input type="file" id="quest-import" accept=".json,application/json">
+        </label>
+        <p>Old tracker import works only on the same browser origin. Imported historical reductions are estimates from the old balances, not payment records. Other origins require a local JSON transfer. Exports are unencrypted; protect or delete them.</p>
+      </details>
     </section>
 
     <section id="recovery-tools" class="recovery-section" tabindex="-1">

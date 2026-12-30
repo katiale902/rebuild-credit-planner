@@ -14,6 +14,15 @@ Privacy-first credit recovery planning; calm, transparent and nonjudgmental. Cle
 - Motion: purposeful, restrained and optional; honor reduced-motion settings.
 - Imagery: use original or rights-cleared assets; avoid decorative filler and imitation of competitor designs.
 
+## Debt freedom
+
+The new section preserves the existing REBUILD navigation and panel style.
+Pastel mint, pink, amber and lavender distinguish remaining debt, reduction,
+recurring bills and cleared balances, with text labels alongside color.
+Goals are user-defined; progress is based on recorded reduction, not money
+spent or time pressure. Check-ins have no daily streak penalty or required
+payment cadence. Celebrations are text-only; no motion is necessary.
+
 ## Experience and validation
 
 - Start with the user's primary task; make actions, consequences and feedback obvious.

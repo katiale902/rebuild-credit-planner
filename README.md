@@ -104,6 +104,48 @@ analysis. It is not AI and does not predict scores or lending decisions.
 **Not yet available:** An AI coach, personalized credit-score projections,
 score-impact simulators, or an estimated date for reaching a target score.
 
+## Debt freedom tracker
+
+The test-only dashboard now includes **Debt Freedom**, consolidating the
+features of the original private Debt Freedom Tracker project:
+
+- Customizable balance-reduction goal, total remaining debt and progress.
+- Color-coded balance cards, payment logging and recent payment history.
+- Recurring monthly bills in a separate total; completed-balance milestones
+  and payment check-in days without penalties for missed days.
+- Optional, unencrypted device-only saving, deletion, and explicit local JSON
+  import/export. No account, server, or external provider receives these entries.
+
+Use fictional account nicknames and amounts. Payments are manual records,
+not money transfers, interest calculations, minimum-payment forecasts,
+credit-score predictions or real account balances. The card utilization
+planner and the debt ledger remain independent calculations: do not add
+their totals together. Removed balances and their payment history no longer
+contribute to tracker totals.
+
+### Migration from Debt Freedom Tracker
+
+On the same browser origin, use **Debt → Data and migration → Import old
+tracker on this device** with an empty tracker. It reads the old browser
+storage keys only after confirmation, preserves existing balances and monthly
+bills and derives prior reduction from each starting balance minus its
+remaining balance. It does not fabricate payment dates, old points, streaks
+or removed-account history. Zero-cost bills are omitted; set a new goal
+rather than importing the old hard-coded goal. Old keys are never deleted.
+
+Browser storage is origin-specific. If the previous tracker is on another
+host or opened as another local file, automatic transfer is not possible.
+For a local test-only transfer the new JSON importer accepts an object with
+`debts` (array of name, type, startingBalance and balance in USD) and
+`bills` (array of name and monthly amount in USD). The old app has no
+built-in export; use a manually prepared fictional JSON or recreate the
+entries. New tracker exports include the full versioned ledger and payment
+history. Keep exported files private; do not commit them.
+
+Keep the old repository and any old deployment/data available until the
+new dashboard and any needed local transfer have been verified. Archive the
+old repository only after owner review; do not delete it.
+
 ## Toolkit and requested enhancements
 
 The current manual, educational toolkit includes:
@@ -144,6 +186,7 @@ include:
 
 ## Privacy and data handling
 
+- Debt freedom entries remain in the browser, with separate opt-in saving and deletion; no data is sent to a provider by the new tool. Exported JSON is unencrypted.
 - Manual planner and toolkit entries stay in the browser. Card-plan saving
   is optional, local, unencrypted, and can be deleted in the planner.
 - Report comparisons, dispute entries, and evidence descriptions are

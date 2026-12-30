@@ -17,6 +17,8 @@
   <script src="document-extraction.js" defer></script>
   <script src="synthetic-credit-reports.js" defer></script>
   <script src="credit-report-ui.js" defer></script>
+  <script src="case-file.js" defer></script>
+  <script src="case-file-ui.js" defer></script>
   <script src="dispute-tracker.js" defer></script>
   <script src="planner-storage.js" defer></script>
   <script src="print-plan.js" defer></script>
@@ -41,9 +43,9 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"></rect><path d="M3 9h18M8 14h3M8 17h6"></path></svg>
       <span>Planner</span>
     </a>
-    <a class="app-nav-link" href="#insights">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10m6 10V4m6 16v-7m4 7H2"></path></svg>
-      <span>Insights</span>
+    <a class="app-nav-link" href="#case-file">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h6l2 2h10v5M3 6v13h8"></path><circle cx="16" cy="16" r="3.5"></circle><path d="m18.6 18.6 2.4 2.4"></path></svg>
+      <span>Cases</span>
     </a>
     <a class="app-nav-link" href="#credit-reports">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"></path><path d="M14 3v5h5M9 12h6M9 16h6"></path></svg>
@@ -86,6 +88,7 @@
           <a class="primary-link" href="#card-planner">Add your cards</a>
           <button id="load-example" class="quiet-button" type="button">Try an example</button>
         </div>
+        <p class="hero-case"><a href="#case-file">Or investigate a sample report error</a></p>
       </div>
     </section>
 
@@ -180,6 +183,68 @@
       </div>
       <div id="card-breakdown" class="insights-grid">
         <p class="empty-state">Each card you add appears here with the payment that would bring it to your target.</p>
+      </div>
+    </section>
+
+    <section class="case-section" id="case-file" tabindex="-1" aria-labelledby="case-heading">
+      <h2 id="case-heading">One debt, or two?</h2>
+      <p id="case-intro" class="case-intro">This sample case needs JavaScript.</p>
+
+      <div class="case-layout">
+          <section aria-labelledby="case-report-heading">
+            <h3 id="case-report-heading">What the report says</h3>
+            <table id="case-facts" class="case-facts"></table>
+            <details class="case-sources">
+              <summary>Where each fact comes from</summary>
+              <ul id="case-sources"></ul>
+            </details>
+          </section>
+
+          <section aria-labelledby="case-records-heading">
+            <h3 id="case-records-heading">What your records say</h3>
+            <p>The same report can have two honest explanations. Try both sets of sample records and see where the evidence leads.</p>
+            <div class="target-options case-sets" role="group" aria-label="Sample records">
+              <button type="button" class="target-button selected" data-case-records="a" aria-pressed="true">Records A</button>
+              <button type="button" class="target-button" data-case-records="b" aria-pressed="false">Records B</button>
+            </div>
+            <div id="case-questions"></div>
+            <button id="case-fill" class="quiet-button" type="button">Answer from these records</button>
+          </section>
+
+        <aside id="case-result" class="case-result" data-status="proof" aria-label="Where this case stands">
+          <div role="status">
+            <p id="case-verdict" class="case-verdict"></p>
+            <p id="case-reason"></p>
+          </div>
+          <h3 id="case-next-title"></h3>
+          <ul id="case-next"></ul>
+          <details id="case-letter" hidden>
+            <summary>Read the draft letter</summary>
+            <p id="case-letter-text"></p>
+          </details>
+          <button id="case-print" class="primary-link" type="button">Print case notes</button>
+          <p class="case-limits">Fictional sample, not legal advice. It weighs only what you record here. Nothing is saved or sent. See the <a href="https://www.consumerfinance.gov/ask-cfpb/how-do-i-dispute-an-error-on-my-credit-report-en-314/" target="_blank" rel="noopener noreferrer">CFPB's dispute steps</a>.</p>
+        </aside>
+
+          <section aria-labelledby="case-timeline-heading">
+            <h3 id="case-timeline-heading">Timeline</h3>
+            <ol id="case-timeline" class="case-timeline"></ol>
+            <form id="case-step-form" class="case-step-form">
+              <label>What happened
+                <select name="kind">
+                  <option>Asked for records</option>
+                  <option>Records arrived</option>
+                  <option>Dispute sent</option>
+                  <option>Response received</option>
+                  <option>Report corrected</option>
+                  <option>Report not changed</option>
+                </select>
+              </label>
+              <label>Date <input name="date" type="date" required></label>
+              <button type="submit">Add step</button>
+            </form>
+            <p id="case-step-status" class="card-status" role="status"></p>
+          </section>
       </div>
     </section>
 

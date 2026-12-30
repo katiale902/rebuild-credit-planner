@@ -23,6 +23,14 @@ chosen target and green means at or below it, always beside text that says so.
 Incomplete cards are named and left out of the totals. The optional account
 preview sits after the toolkit, because the planner does not need an account.
 
+## Case file
+
+Report evidence comes first, the person's own records second, and the result
+third; on wide screens the result stays beside the questions. The verdict is the
+focal point. Amber means needs proof, green means ready and blue means looks
+accurate, always with the words. "Looks accurate" gets the same weight as "Ready
+to dispute", because advising against a dispute is a useful outcome.
+
 ## Debt freedom
 
 The new section preserves the existing REBUILD navigation and panel style.

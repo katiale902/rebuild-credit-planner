@@ -105,6 +105,27 @@ analysis. It is not AI and does not predict scores or lending decisions.
 **Not yet available:** An AI coach, personalized credit-score projections,
 score-impact simulators, or an estimated date for reaching a target score.
 
+## Case file: investigate before you dispute
+
+**Available as one fictional case.** The Cases section opens from the comparison
+engine's `potential-duplicate-collection` finding, where one bureau lists the
+same debt under two collectors. It compares both entries, asks three questions
+about the consumer's own records, and gives one of three results:
+
+- **Needs proof:** records are missing, or they point both ways.
+- **Ready to dispute:** records suggest one debt is listed twice. A rule-based
+  draft letter appears for the person to review and send themselves.
+- **Looks accurate:** records suggest two separate debts, so no letter is
+  offered.
+
+Two sets of sample records lead the same report to opposite results. A timeline
+combines report dates with steps the person adds, and the case can be printed.
+Answers and steps stay in page memory. The rules organize evidence; they do not
+prove an error, give legal advice or predict an outcome. The wording and rules
+need qualified legal review before any real use.
+
+![Case file comparing two collection entries, with the result Ready to dispute](assets/mvp-case-file.png)
+
 ## Debt freedom tracker
 
 The test-only dashboard now includes **Debt Freedom**, consolidating the

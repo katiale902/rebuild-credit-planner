@@ -28,6 +28,9 @@ launch.
   storage. Parsed reports, review statuses, correction notes, manual
   comparison values, evidence descriptions, and dispute tracker entries
   remain in page memory until navigation or refresh.
+- **Case file:** Uses fictional reports and sample records only. Answers and
+  timeline steps stay in page memory. The draft letter is rule-based, is never
+  sent, and requires qualified legal review before any real consumer use.
 - **External dependencies:** Supabase and Plaid receive data only through the
   optional previews described above. No production vendor agreements or
   consumer-data processing arrangements are established.

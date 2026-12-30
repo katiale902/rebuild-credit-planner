@@ -67,6 +67,15 @@ verification. A user can mark a finding's review status or record/remove an
 unverified correction note; neither changes parsed evidence or produces a
 dispute submission.
 
+## Case file
+
+`case-file.js` opens a case from the `potential-duplicate-collection` finding and
+holds the assessment, letter, packet and timeline rules without touching the
+page. `case-file-ui.js` renders it. A case needs both an account answer and a
+collector answer that agree before it is ready; any contradiction returns it to
+"needs proof". A date difference is mentioned in the letter only when the person
+recorded which date their records show. Nothing is stored or submitted.
+
 ## Security limits and production gates
 
 Document text is untrusted. Parsing uses JSON parsing and bounded field

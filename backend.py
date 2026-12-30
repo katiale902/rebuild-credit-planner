@@ -28,7 +28,7 @@ STATIC = {
         "index.html", "style.css", "script.js", "payment-planning.js", "report-analysis.js",
         "recovery-tools.js", "report-review.js", "dispute-tracker.js", "planner-storage.js",
         "credit-report.js", "document-extraction.js", "synthetic-credit-reports.js",
-        "credit-report-ui.js", "print-plan.js", "plaid-client.js", "navigation.js",
+        "credit-report-ui.js", "case-file.js", "case-file-ui.js", "print-plan.js", "plaid-client.js", "navigation.js",
         "onboarding.bundle.js", "debt-quest.js", "debt-quest-ui.js",
     )},
 }

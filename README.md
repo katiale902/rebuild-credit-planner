@@ -50,11 +50,11 @@ Help make REBUILD more reliable with small, reviewable contributions:
 
 | Opportunity | Issue |
 | --- | --- |
-| Verify utilization and payment-planning edge cases | [#1](../../issues/1) |
-| Add synthetic credit-report discrepancy tests | [#2](../../issues/2) |
-| Improve accessibility and ADHD-friendly navigation | [#3](../../issues/3) |
-| Review dispute evidence and educational wording | [#4](../../issues/4) |
-| Review test-preview privacy and data handling | [#5](../../issues/5) |
+| Verify utilization and payment-planning edge cases | [#1](https://github.com/katiale902/rebuild-credit-planner/issues/1) |
+| Add synthetic credit-report discrepancy tests | [#2](https://github.com/katiale902/rebuild-credit-planner/issues/2) |
+| Improve accessibility and ADHD-friendly navigation | [#3](https://github.com/katiale902/rebuild-credit-planner/issues/3) |
+| Review dispute evidence and educational wording | [#4](https://github.com/katiale902/rebuild-credit-planner/issues/4) |
+| Review test-preview privacy and data handling | [#5](https://github.com/katiale902/rebuild-credit-planner/issues/5) |
 
 Contributions are limited to fictional data and local testing. Do not
 submit actual consumer reports, personal identifiers, credentials or

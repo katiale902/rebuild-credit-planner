@@ -9,6 +9,10 @@ The privacy and service disclosures are drafts, not legal terms. Financial
 and legal guidance, security controls, vendor configuration, and accessibility
 require further review.
 
+**Want to help?** [See the five scoped contribution opportunities](#contributing), from synthetic calculation checks to accessibility and privacy review. Fictional records and local testing only.
+
+[More projects by Katia](https://github.com/katiale902)
+
 ## Development status
 
 REBUILD is an evidence-first credit investigation and financial recovery

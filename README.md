@@ -85,8 +85,13 @@ uncertainty, alternatives, and verification steps. Users can review findings
 and add session-only, unverified correction notes. These are review prompts,
 not proof of an error, a legal violation, or an inadequate investigation.
 There is no document upload, real consumer data, or external AI processing.
-The session-only dispute log remains available with user-entered deadlines,
-outcomes, and evidence descriptions.
+The session-only dispute tracker supports editable fictional case records, a
+self-reported evidence checklist, response and follow-up dates, response notes,
+and a chronological history of case additions and edits. Each case has a
+printable summary; the existing action plan includes the current case summaries.
+Dates are user-entered, not calculated legal deadlines; outcomes and evidence
+are not verified. No dates, documents or entries are stored, submitted or
+sent to a provider.
 
 **Not yet available:** Document upload/scanning or storage, AI dispute
 letters or personalized legal strategies, consumer approval and submission

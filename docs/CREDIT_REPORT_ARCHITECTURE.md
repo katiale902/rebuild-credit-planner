@@ -76,6 +76,14 @@ collector answer that agree before it is ready; any contradiction returns it to
 "needs proof". A date difference is mentioned in the letter only when the person
 recorded which date their records show. Nothing is stored or submitted.
 
+The separate `dispute-tracker.js` log supports multiple fictional case records
+with stable session identifiers. Users can edit or remove a record and mark
+evidence checklist items as self-reported. The history records the date an
+addition or edit was made, not a verified external event; sent, response, due,
+and follow-up dates remain user-entered fields. A case can be printed separately
+with its current checklist, notes and history. No automatic link to the sample
+case, legal deadline engine, storage, notification, or submission is enabled.
+
 ## Security limits and production gates
 
 Document text is untrusted. Parsing uses JSON parsing and bounded field

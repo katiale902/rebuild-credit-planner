@@ -9,6 +9,59 @@ The privacy and service disclosures are drafts, not legal terms. Financial
 and legal guidance, security controls, vendor configuration, and accessibility
 require further review.
 
+## Development status
+
+REBUILD is an evidence-first credit investigation and financial recovery
+workspace. It is an educational prototype, not a credit repair service.
+A potential report discrepancy is a reason to review records, not a
+determination of an error or wrongdoing.
+
+| Module | Status on `main` |
+| --- | --- |
+| Credit Report Detective | Fictional three-bureau comparison, source references, uncertainty and manual review |
+| Investigation case file | One fictional duplicate-collection scenario, evidence questions, timeline and printable case packet |
+| Dispute & Response Tracker | Editable session-only cases, evidence checklist, response/follow-up dates, history and printable summaries |
+| Credit planner | Manual utilization, payment-target and payoff scenarios using illustrative assumptions |
+| Debt Freedom | Manual debt and bills ledger, progress and optional device-only saving |
+| Account preview | Optional test-only Supabase onboarding and Plaid Sandbox |
+| Real report intake, automated submissions and score predictions | Not implemented; production release gates remain open |
+
+### Latest work in review
+
+The [case-management-session review branch](https://github.com/katiale902/rebuild-credit-planner/tree/case-management-session)
+adds a direct **Open investigation case** action to the Credit Report
+Detective. It creates a pre-dispute investigation, preserves a detached
+snapshot of its source evidence and uncertainty, prevents duplicate cases
+for the same finding, and does not infer correspondence or send anything.
+This connection is not yet merged into `main`.
+
+Local checks on the review branch: **89 JavaScript tests and 11 Python
+backend tests passed** (December 31, 2026). Browser visual validation and
+production readiness reviews remain pending; test results are not a
+security or compliance certification.
+
+**Next planned milestone:** a centralized, ADHD-friendly investigation
+dashboard with case status, outstanding evidence, user-entered follow-up
+dates and completed review history. This is planned, not implemented.
+
+## Contributing
+
+Help make REBUILD more reliable with small, reviewable contributions:
+
+| Opportunity | Issue |
+| --- | --- |
+| Verify utilization and payment-planning edge cases | [#1](../../issues/1) |
+| Add synthetic credit-report discrepancy tests | [#2](../../issues/2) |
+| Improve accessibility and ADHD-friendly navigation | [#3](../../issues/3) |
+| Review dispute evidence and educational wording | [#4](../../issues/4) |
+| Review test-preview privacy and data handling | [#5](../../issues/5) |
+
+Contributions are limited to fictional data and local testing. Do not
+submit actual consumer reports, personal identifiers, credentials or
+private documents. New dependencies, paid services, GitHub Actions and
+production deployments are out of scope. Report sensitive security
+findings privately to the maintainer.
+
 ## MVP preview
 
 The dashboard uses a compact desktop sidebar and mobile bottom navigation:

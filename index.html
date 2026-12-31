@@ -642,7 +642,7 @@
 
         <details class="tool-card" id="tool-disputes">
           <summary>Dispute &amp; Response Tracker</summary>
-          <p>Keep a temporary log of dates and responses you enter. Due dates are your own entries—not legal deadline calculations. No alerts are sent; entries disappear when you leave or refresh. Do not enter full account numbers or Social Security numbers, and do not upload documents.</p>
+          <p>Manage fictional case records, responses and evidence descriptions for this session. Dates are your own entries, not legal deadline calculations. Nothing is stored or sent; refresh or close the page to clear the log. Do not enter real consumer data or upload documents.</p>
           <form id="dispute-form">
             <label>Account or item nickname <input name="account" maxlength="80" required></label>
             <label>Bureau or company contacted <input name="recipient" maxlength="80" required></label>
@@ -654,11 +654,20 @@
             <label>Response outcome
               <select name="outcome"><option value="pending">Not received</option><option value="corrected">Corrected</option><option value="deleted">Deleted</option><option value="updated">Updated</option><option value="verified">Verified as reported</option><option value="other">Other</option></select>
             </label>
-            <label>Evidence checklist (descriptions only; do not upload documents) <textarea name="evidence" maxlength="500" placeholder="For example, report dated May 2026; copy of billing statement"></textarea></label>
-            <button type="submit">Add tracker entry</button>
+            <label>Response received date (optional) <input name="responseDate" type="date"></label>
+            <label>Follow-up date (optional) <input name="followUp" type="date"></label>
+            <fieldset><legend>Evidence checklist — marked by you, not verified</legend>
+              <label class="check"><input type="checkbox" name="report"> Report entry reviewed</label>
+              <label class="check"><input type="checkbox" name="records"> Supporting records found</label>
+              <label class="check"><input type="checkbox" name="correspondence"> Correspondence recorded</label>
+            </fieldset>
+            <label>Evidence notes (fictional descriptions only) <textarea name="evidence" maxlength="500" placeholder="For example, sample report and billing statement"></textarea></label>
+            <label>Response or follow-up notes (optional) <textarea name="responseNotes" maxlength="500"></textarea></label>
+            <button id="dispute-save" type="submit">Add tracker entry</button>
+            <button id="dispute-cancel" type="button" hidden>Cancel edit</button>
             <div class="tool-result" aria-live="polite"></div>
-            <div id="dispute-entries" aria-live="polite"></div>
           </form>
+          <div id="dispute-entries" aria-live="polite"></div>
         </details>
 
         </div>

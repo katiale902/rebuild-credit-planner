@@ -1177,3 +1177,10 @@ footer {
   .quest-columns { grid-template-columns: 1fr; }
   .app-nav-link { font-size: 11px; }
 }
+
+.dispute-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.dispute-actions button { flex: 0 1 auto; }

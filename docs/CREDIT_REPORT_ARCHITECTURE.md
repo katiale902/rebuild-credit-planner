@@ -81,8 +81,17 @@ with stable session identifiers. Users can edit or remove a record and mark
 evidence checklist items as self-reported. The history records the date an
 addition or edit was made, not a verified external event; sent, response, due,
 and follow-up dates remain user-entered fields. A case can be printed separately
-with its current checklist, notes and history. No automatic link to the sample
-case, legal deadline engine, storage, notification, or submission is enabled.
+with its current checklist, notes and history. From the report review screen,
+an explicit Open investigation case action creates a pre-dispute record.
+It preserves a detached snapshot of the potential finding, including source
+references, normalized values, missing/uncertain states, extraction confidence,
+report dates, review status, alternatives and verification steps. Reopening
+the same finding ID reuses the case without overwriting its original snapshot
+or an active edit; opening a different ID creates a separate case. No sent date,
+recipient, outcome or evidence-checklist completion is inferred. Removing the
+case removes its snapshot; a page refresh clears all session records. The
+standalone sample-case exercise is unchanged. No legal deadline engine,
+storage, notification or submission is enabled.
 
 ## Security limits and production gates
 

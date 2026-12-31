@@ -645,11 +645,11 @@
           <p>Manage fictional case records, responses and evidence descriptions for this session. Dates are your own entries, not legal deadline calculations. Nothing is stored or sent; refresh or close the page to clear the log. Do not enter real consumer data or upload documents.</p>
           <form id="dispute-form">
             <label>Account or item nickname <input name="account" maxlength="80" required></label>
-            <label>Bureau or company contacted <input name="recipient" maxlength="80" required></label>
-            <label>Date sent <input name="sent" type="date" required></label>
+            <label>Bureau or company contacted (if sent) <input name="recipient" maxlength="80"></label>
+            <label>Date sent (if sent) <input name="sent" type="date"></label>
             <label>Response due date (from your own records) <input name="due" type="date"></label>
             <label>Current status
-              <select name="status"><option>Sent</option><option>Acknowledged</option><option>Awaiting response</option><option>Response received</option><option>Follow-up needed</option></select>
+              <select name="status"><option>Investigating</option><option selected>Sent</option><option>Acknowledged</option><option>Awaiting response</option><option>Response received</option><option>Follow-up needed</option></select>
             </label>
             <label>Response outcome
               <select name="outcome"><option value="pending">Not received</option><option value="corrected">Corrected</option><option value="deleted">Deleted</option><option value="updated">Updated</option><option value="verified">Verified as reported</option><option value="other">Other</option></select>

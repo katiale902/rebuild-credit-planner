@@ -15,7 +15,7 @@ const responseGuidance = {
   verified: "You marked this item verified as reported. Compare the response with your submission and supporting records; this tracker cannot determine whether an investigation was adequate.",
   other: "Record the response details and compare them with your reports and supporting records."
 };
-const disputeStatuses = ["Sent", "Acknowledged", "Awaiting response", "Response received", "Follow-up needed"];
+const disputeStatuses = ["Investigating", "Sent", "Acknowledged", "Awaiting response", "Response received", "Follow-up needed"];
 const evidenceItems = {
   report: "Report entry reviewed",
   records: "Supporting records found",
@@ -44,16 +44,20 @@ function dateGuidance(due) {
 
 function readDispute(data) {
   const record = Object.fromEntries(textFields.map(key => [key, String(data.get(key) || "").trim()]));
-  if (!validDisputeDate(record.sent) ||
-      [record.due, record.responseDate, record.followUp].some(date => date && !validDisputeDate(date))) {
+  if ([record.sent, record.due, record.responseDate, record.followUp].some(date => date && !validDisputeDate(date))) {
     throw new Error("Enter valid dates.");
+  }
+  if (!disputeStatuses.includes(record.status) || !Object.hasOwn(responseGuidance, record.outcome)) throw new Error("Choose a valid status and outcome.");
+  if (record.status === "Investigating") {
+    if (record.sent || record.due || record.responseDate || record.outcome !== "pending") throw new Error("An investigation has no sent date or response yet. Choose a correspondence status if already sent.");
+  } else if (!record.sent || !record.recipient) {
+    throw new Error("Enter a date sent and recipient for correspondence already sent.");
   }
   if (record.due && record.due < record.sent) throw new Error("The entered response due date is before the date sent. Check the dates.");
   if (record.responseDate && record.responseDate < record.sent) throw new Error("The response date is before the date sent.");
   if (record.followUp && record.followUp < (record.responseDate || record.sent)) throw new Error("The follow-up date is before the last recorded correspondence.");
-  if (!record.account || !record.recipient || record.account.length > 80 || record.recipient.length > 80 ||
-      record.evidence.length > 500 || record.responseNotes.length > 500) throw new Error("Enter a nickname and recipient within the field limits.");
-  if (!disputeStatuses.includes(record.status) || !Object.hasOwn(responseGuidance, record.outcome)) throw new Error("Choose a valid status and outcome.");
+  if (!record.account || record.account.length > 80 || record.recipient.length > 80 ||
+      record.evidence.length > 500 || record.responseNotes.length > 500) throw new Error("Enter a nickname and keep the entries within the field limits.");
   if (record.responseDate && record.outcome === "pending") throw new Error("A response date is entered. Choose the recorded outcome or Other if it is not yet clear.");
   record.checklist = Object.fromEntries(Object.keys(evidenceItems).map(key => [key, data.get(key) === "on"]));
   return record;
@@ -65,17 +69,51 @@ function historyEvent(record, action) {
   };
 }
 function historyText(event) {
-  return `${event.date} (recorded): ${event.action} — ${event.status}; outcome: ${event.outcome}; sent: ${event.sent}; due: ${event.due || "not entered"}; response: ${event.responseDate || "not entered"}; follow-up: ${event.followUp || "not entered"}.`;
+  return `${event.date} (recorded): ${event.action} — ${event.status}; outcome: ${event.outcome}; sent: ${event.sent || "not entered"}; due: ${event.due || "not entered"}; response: ${event.responseDate || "not entered"}; follow-up: ${event.followUp || "not entered"}.`;
 }
-function recordSections(dispute) {
+function sourceFindingSections(source) {
+  if (!source) return [];
+  const entries = source.evidence.map(item => {
+    const ref = item.sourceReference;
+    const value = item.state === "present" ?
+      (typeof item.value === "number" ? item.value.toLocaleString("en-US", { style: "currency", currency: "USD" }) : JSON.stringify(item.value)) :
+      item.state === "missing" ? "Not reported" : "Uncertain — no normalized value";
+    const confidence = item.confidence === null ? "unavailable" : `${Math.round(item.confidence * 100)}%`;
+    const reference = ref ? [
+      `Document: ${ref.documentId}`, `Field path: ${ref.fieldPath}`,
+      ...(ref.page != null ? [`Page: ${ref.page}`] : []),
+      ...(ref.line != null ? [`Line: ${ref.line}`] : []),
+      ...(ref.excerpt ? [`Excerpt: ${ref.excerpt}`] : [])
+    ].join("; ") : "Source reference unavailable";
+    return `${item.bureau} — report date: ${item.reportDate || "not available"}; state: ${item.state}; value: ${value}; extraction confidence: ${confidence}. ${reference}.`;
+  });
+  return [
+    ["Original report finding", [
+      source.rule.replaceAll("-", " "), `Field: ${source.field}`,
+      `Finding reference: ${source.id}`,
+      `Uncertainty: ${source.uncertainty}; report date span: ${source.temporalGapDays == null ? "unknown" : source.temporalGapDays + " days"}.`,
+      `Finding review status when opened: ${source.reviewStatus}.`,
+      "Potential finding only, not a confirmed error or legal violation. This snapshot is not updated by later report review.",
+      source.explanation
+    ].join("\n")],
+    ["Original source evidence", entries.join("\n\n")],
+    ["Alternative explanations", source.alternatives.join("\n")],
+    ["Recommended verification", source.recommendedVerification.join("\n")]
+  ];
+}
+function caseTitle(dispute) {
+  return dispute.recipient ? `${dispute.account} — ${dispute.recipient}` : dispute.account;
+}
+function recordSections(dispute, includeSource = true) {
   const marked = Object.keys(evidenceItems).filter(key => dispute.checklist[key]);
   return [
-    ["Case details", `Sent: ${dispute.sent}. Due date entered: ${dispute.due || "not entered"}. Status: ${dispute.status}. Outcome: ${dispute.outcome}.`],
-    ["Response and follow-up", `Response received date: ${dispute.responseDate || "not entered"}. Follow-up date: ${dispute.followUp || "not entered"}. ${dateGuidance(dispute.due)} ${responseGuidance[dispute.outcome]}`],
+    ["Case details", `Recipient: ${dispute.recipient || "not entered"}. Sent: ${dispute.sent || "not entered"}. Due date entered: ${dispute.due || "not entered"}. Status: ${dispute.status}. Outcome: ${dispute.outcome}.`],
+    ["Response and follow-up", `Response received date: ${dispute.responseDate || "not entered"}. Follow-up date: ${dispute.followUp || "not entered"}. ${dispute.sent ? dateGuidance(dispute.due) + " " + responseGuidance[dispute.outcome] : "No correspondence recorded as sent. No response deadline is calculated."}`],
     ["Evidence checklist (self-reported)", `${marked.length} of ${Object.keys(evidenceItems).length} marked.\n${Object.entries(evidenceItems).map(([key, label]) => `${dispute.checklist[key] ? "Marked" : "Still to check"} — ${label}`).join("\n")}`],
     ["Evidence notes", dispute.evidence || "No evidence notes entered."],
     ["Response or follow-up notes", dispute.responseNotes || "No response notes entered."],
-    ["Session history", dispute.history.map(historyText).join("\n")]
+    ["Session history", dispute.history.map(historyText).join("\n")],
+    ...(includeSource ? sourceFindingSections(dispute.sourceFinding) : [])
   ];
 }
 function element(parent, tag, text) {
@@ -117,13 +155,13 @@ function startEdit(dispute) {
 function printDispute(dispute) {
   const printable = document.getElementById("printable-plan");
   printable.replaceChildren();
-  element(printable, "h1", `REBUILD investigation summary: ${dispute.account} — ${dispute.recipient}`);
+  element(printable, "h1", `REBUILD investigation summary: ${caseTitle(dispute)}`);
   for (const [label, text] of recordSections(dispute)) {
     const section = element(printable, "section");
     element(section, "h2", label);
     element(section, "p", text);
   }
-  element(printable, "p", "Fictional session notes only. Self-reported evidence and dates are not verified. No legal deadline has been calculated and nothing has been sent. Check and protect any printed pages.");
+  element(printable, "p", "Fictional session notes only. Self-reported evidence and dates are not verified. No legal deadline has been calculated and REBUILD has not sent anything. Check and protect any printed pages.");
   feedback("Print preview opened. Review the contents before printing.");
   document.body.classList.add("printing-plan");
   window.print();
@@ -135,10 +173,20 @@ function renderDisputes() {
   for (const dispute of disputes) {
     const item = element(disputeEntries, "article");
     item.className = "dispute-entry";
+    item.id = `dispute-case-${dispute.id}`;
+    item.tabIndex = -1;
     item.setAttribute("aria-label", `Dispute case ${dispute.id}: ${dispute.account}`);
-    element(item, "h5", `${dispute.account} — ${dispute.recipient}`);
-    for (const [label, text] of recordSections(dispute)) {
+    element(item, "h5", caseTitle(dispute));
+    for (const [label, text] of recordSections(dispute, false)) {
       element(item, "p", `${label}: ${text}`);
+    }
+    if (dispute.sourceFinding) {
+      const sourceDetails = element(item, "details");
+      const source = dispute.sourceFinding;
+      element(sourceDetails, "summary", `${source.rule.replaceAll("-", " ")} — ${source.field}, ${source.uncertainty} uncertainty`);
+      for (const [label, text] of sourceFindingSections(dispute.sourceFinding)) {
+        element(sourceDetails, "p", `${label}: ${text}`);
+      }
     }
     const actions = element(item, "div");
     actions.className = "dispute-actions";
@@ -187,3 +235,39 @@ disputeForm.addEventListener("submit", event => {
   renderDisputes();
   disputeForm.elements.account.focus();
 });
+
+
+function openInvestigationFromFinding(finding, reviewStatus, nickname) {
+  if (!finding || finding.classification !== "potential" || finding.confirmedViolation !== false ||
+      typeof finding.id !== "string" || !finding.id || !Array.isArray(finding.evidence)) {
+    throw new Error("Only a potential fictional report finding can open an investigation.");
+  }
+  const existing = disputes.find(dispute => dispute.sourceFinding?.id === finding.id);
+  let record = existing;
+  if (!record) {
+    // Copy the normalized evidence; later review changes cannot rewrite this snapshot.
+    const sourceFinding = JSON.parse(JSON.stringify({
+      id: finding.id, rule: finding.rule, field: finding.field, matchGroupId: finding.matchGroupId,
+      classification: finding.classification, confirmedViolation: finding.confirmedViolation,
+      uncertainty: finding.uncertainty, temporalGapDays: finding.temporalGapDays,
+      explanation: finding.explanation, alternatives: finding.alternatives,
+      recommendedVerification: finding.recommendedVerification, evidence: finding.evidence,
+      reviewStatus
+    }));
+    record = {
+      account: String(nickname || finding.rule.replaceAll("-", " ")).trim().slice(0, 80),
+      recipient: "", sent: "", due: "", status: "Investigating", outcome: "pending",
+      responseDate: "", followUp: "", evidence: "", responseNotes: "",
+      checklist: Object.fromEntries(Object.keys(evidenceItems).map(key => [key, false])),
+      id: nextDisputeId++, sourceFinding
+    };
+    record.history = [historyEvent(record, "Investigation opened from report finding")];
+    disputes.unshift(record);
+  }
+  renderDisputes();
+  document.getElementById("tool-disputes").open = true;
+  document.getElementById(`dispute-case-${record.id}`)?.focus();
+  return { id: record.id, created: !existing };
+}
+
+globalThis.RebuildDisputeTracker = { openFromFinding: openInvestigationFromFinding };

@@ -91,7 +91,13 @@ and a chronological history of case additions and edits. Each case has a
 printable summary; the existing action plan includes the current case summaries.
 Dates are user-entered, not calculated legal deadlines; outcomes and evidence
 are not verified. No dates, documents or entries are stored, submitted or
-sent to a provider.
+sent to a provider. From a potential report finding, **Open investigation
+case** creates or reopens an investigating record with the original field
+values, source references, report dates, extraction confidence, uncertainty,
+alternatives, verification steps and review status at the time it was opened.
+The snapshot stays separate from editable case notes. It starts with no
+contact or sent date; the same finding reopens its existing case, and no
+correspondence status is inferred.
 
 **Not yet available:** Document upload/scanning or storage, AI dispute
 letters or personalized legal strategies, consumer approval and submission

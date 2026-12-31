@@ -262,6 +262,25 @@
         option.value = value;
       }
       select.value = reviewStatuses.get(finding.id) || "needs-review";
+      const investigate = node(article, "button", "Open investigation case", "report-investigate");
+      investigate.type = "button";
+      investigate.setAttribute("aria-label", `Open investigation case: ${finding.rule.replaceAll("-", " ")} (${finding.field})`);
+      investigate.addEventListener("click", () => {
+        try {
+          const names = finding.matchGroupId.split("::")
+            .map(id => matching.accounts.find(account => account.id === id))
+            .filter(Boolean).map(accountName);
+          const nickname = [...new Set(names)].join(" / ") || finding.rule.replaceAll("-", " ");
+          const opened = globalThis.RebuildDisputeTracker.openFromFinding(finding,
+            reviewStatuses.get(finding.id) || "needs-review", nickname);
+          error.textContent = "";
+          status.textContent = opened.created
+            ? "Investigation opened with the original fictional evidence. Nothing has been sent."
+            : "Opened the existing investigation. Its original evidence snapshot was preserved.";
+        } catch (reason) {
+          error.textContent = reason instanceof Error ? reason.message : "The investigation could not be opened.";
+        }
+      });
     }
   }
 

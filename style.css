@@ -947,7 +947,8 @@ footer {
 
 .report-demo-actions button,
 .report-candidate button,
-.report-correction button {
+.report-correction button,
+.report-investigate {
   min-height: 42px;
   padding: 9px 14px;
   border: 1px solid #28643f;
@@ -1184,3 +1185,7 @@ footer {
   gap: 8px;
 }
 .dispute-actions button { flex: 0 1 auto; }
+
+.report-investigate { margin-top: 12px; }
+.dispute-entry:focus { outline: 2px solid var(--ink); outline-offset: 3px; }
+.dispute-entry details { margin: 12px 0; }
